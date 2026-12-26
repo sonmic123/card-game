@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>棋牌对战</title>
+<style>
+:root{
+  --teamA:#3b82f6;
+  --teamB:#f97316;
+  --gold:#e8c87a;
+  --panel:#12261d;
+  --line:#274a39;
+  --text:#eaf3ee;
+  --text-dim:#93a89c;
+  --red:#e05252;
+  --black:#1b1f24;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;height:100%;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(ellipse at 50% 25%,#166a45 0%,#0a2a1c 55%,#051409 100%);
+  color:var(--text);
+  overflow:hidden;
+  user-select:none;
+}
+button{font-family:inherit;}
+
+.lobby{display:flex;align-items:center;justify-content:center;height:100%;padding:20px;}
+.lobby-card{
+  width:min(92vw,380px);
+  background:linear-gradient(180deg,#173a2b,#0e2419);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:28px 24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  text-align:center;
+}
+.logo{font-size:44px;line-height:1;}
+.lobby-card h1{margin:8px 0 4px;font-size:24px;letter-spacing:1px;}
+.sub{margin:0 0 20px;color:var(--text-dim);font-size:13px;}
+.field{display:flex;flex-direction:column;text-align:left;margin-bottom:14px;font-size:13px;color:var(--text-dim);}
+.field span{margin-bottom:6px;}
+.field input,.field select,.join-row input{
+  background:#0b1d14;border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;color:var(--text);font-size:15px;outline:none;
+}
+.field input:focus,.join-row input:focus{border-color:var(--gold);}
+.btn{
+  background:#1d4a36;border:1px solid #2e6a4d;color:var(--text);
+  padding:10px 16px;border-radius:10px;font-size:14px;cursor:pointer;
+  transition:.15s;
+}
+.btn:hover{background:#245a42;}
+.btn:disabled{opacity:.45;cursor:not-allowed;}
+.btn.primary{background:linear-gradient(180deg,#2f9c68,#1f7a4f);border-color:#38b57c;}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.big{width:100%;padding:13px;font-size:15px;margin-top:6px;}
+.btn.danger{background:#5a2626;border-color:#7a3333;}
+.btn.small{padding:6px 12px;font-size:13px;}
+.or{display:flex;align-items:center;gap:10px;color:var(--text-dim);font-size:12px;margin:18px 0 12px;}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line);}
+.join-row{display:flex;gap:8px;}
+.join-row input{flex:1;}
+
+.game{position:relative;height:100%;display:flex;flex-direction:column;}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;
+  background:linear-gradient(180deg,rgba(8,28,18,.9),rgba(8,28,18,.4));
+  border-bottom:1px solid var(--line);
+  flex:0 0 auto;
+}
+.tb-left,.tb-right{display:flex;gap:8px;align-items:center;}
+.chip{background:#0e2419;border:1px solid var(--line);padding:4px 10px;border-radius:20px;font-size:12px;color:var(--text-dim);}
+.chip b{color:var(--gold);font-weight:700;}
+.tb-center{display:flex;align-items:center;gap:6px;}
+.score-tag{font-size:13px;padding:3px 8px;border-radius:8px;background:#0e2419;border:1px solid var(--line);}
+.score-tag b{font-size:15px;margin-left:2px;}
+.score-tag.teamA b{color:var(--teamA);}
+.score-tag.teamB b{color:var(--teamB);}
+.colon{color:var(--text-dim);}
+.icon-btn{background:#0e2419;border:1px solid var(--line);color:var(--text);width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;}
+.icon-btn:hover{background:#173a2b;}
+
+.table-area{
+  position:relative;flex:1 1 auto;margin:10px 12px;border-radius:24px;
+  background:radial-gradient(ellipse at 50% 40%,#1a6b46 0%,#0d3824 70%,#072617 100%);
+  border:2px solid #1f4a36;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.5);
+  min-height:0;overflow:hidden;
+}
+.ring{position:absolute;inset:0;}
+.seat{position:absolute;width:64px;margin:-32px 0 0 -32px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s;}
+.avatar{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.25);
+  box-shadow:0 4px 10px rgba(0,0,0,.4);
+}
+.seat.A .avatar{background:linear-gradient(180deg,#4b91f1,#2563eb);}
+.seat.B .avatar{background:linear-gradient(180deg,#fb923c,#ea580c);}
+.seat.offline{opacity:.4;filter:grayscale(.7);}
+.seat.active .avatar{box-shadow:0 0 0 3px var(--gold),0 0 20px var(--gold);animation:pulse 1.2s infinite;}
+@keyframes pulse{
+  0%,100%{box-shadow:0 0 0 3px var(--gold),0 0 12px var(--gold);}
+  50%{box-shadow:0 0 0 4px var(--gold),0 0 26px var(--gold);}
+}
+.seat-name{font-size:11px;color:var(--text);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis;}
+.seat-tag{font-size:9px;color:var(--text-dim);}
+
+.table-center{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:72%;
+}
+.marker-info{font-size:12px;color:var(--text-dim);}
+.last-play{min-height:60px;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.lp-header{font-size:12px;color:var(--text-dim);}
+.lp-type{background:#0e2419;border:1px solid var(--line);padding:1px 6px;border-radius:6px;margin-left:4px;color:var(--gold);}
+.lp-cards{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:280px;}
+.hint{color:var(--text-dim);font-size:12px;}
+.status-msg{font-size:13px;color:var(--gold);min-height:18px;}
+
+.card{
+  background:#fff;color:var(--black);border-radius:5px;border:1px solid #cbd5e0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:700;line-height:1.1;box-shadow:0 2px 4px rgba(0,0,0,.35);
+  cursor:pointer;transition:transform .12s,box-shadow .12s;
+}
+.card.red{color:var(--red);}
+.card.joker-red{color:#c0392b;background:linear-gradient(180deg,#fff,#ffe9e9);}
+.card.joker-black{color:#222;background:linear-gradient(180deg,#fff,#e8e8e8);}
+.card .rank{font-size:14px;}
+.card .suit{font-size:13px;}
+
+.host-controls{display:flex;gap:8px;justify-content:center;padding:0 12px 8px;flex:0 0 auto;}
+
+.bottom-bar{
+  flex:0 0 auto;
+  background:linear-gradient(0deg,rgba(8,28,18,.95),rgba(8,28,18,.5));
+  border-top:1px solid var(--line);padding:8px 12px 12px;
+}
+.hand-scroll{overflow-x:auto;overflow-y:visible;padding:14px 4px 6px;scrollbar-width:thin;}
+.hand-scroll::-webkit-scrollbar{height:6px;}
+.hand-scroll::-webkit-scrollbar-thumb{background:#2e6a4d;border-radius:3px;}
+.hand-grid{display:flex;gap:2px;min-width:max-content;}
+.hand-grid .card{flex:0 0 auto;width:42px;height:60px;font-size:13px;}
+.hand-grid .card.selected{transform:translateY(-12px);box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.5);border-color:var(--gold);}
+.hand-empty{color:var(--text-dim);font-size:13px;padding:10px;}
+.action-row{display:flex;gap:10px;margin-top:8px;}
+.action-row .btn{flex:1;}
+
+.players-panel{
+  position:absolute;left:12px;top:70px;
+  background:rgba(14,36,25,.92);border:1px solid var(--line);
+  border-radius:12px;padding:10px 14px;max-width:220px;font-size:13px;z-index:20;
+}
+.players-panel h4{margin:0 0 6px;font-size:13px;color:var(--text-dim);}
+.players-panel ul{list-style:none;margin:0;padding:0;}
+.players-panel li{padding:2px 0;}
+
+.chat-drawer{
+  position:fixed;top:0;right:-380px;bottom:0;width:340px;
+  background:var(--panel);border-left:1px solid var(--line);
+  display:flex;flex-direction:column;transition:right .25s ease;z-index:50;
+  box-shadow:-10px 0 30px rgba(0,0,0,.4);
+}
+.chat-drawer.open{right:0;}
+.chat-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;}
+.chat-log{flex:1;overflow-y:auto;padding:10px 12px;font-size:13px;}
+.chat-line{margin:4px 0;word-break:break-all;}
+.chat-name{font-weight:600;margin-right:4px;}
+.chat-line.teamA .chat-name{color:var(--teamA);}
+.chat-line.teamB .chat-name{color:var(--teamB);}
+.chat-line.chat-self .chat-name{color:#4ade80;}
+.chat-emoji{font-size:20px;vertical-align:middle;}
+.chat-input-row{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);align-items:center;}
+.chat-input-row input{flex:1;background:#0b1d14;border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text);outline:none;font-size:13px;}
+.emoji-panel{display:none;flex-wrap:wrap;gap:2px;padding:6px 8px;border-top:1px solid var(--line);max-height:140px;overflow-y:auto;}
+.emoji-panel.open{display:flex;}
+.emoji-btn{background:transparent;border:1px solid transparent;font-size:20px;padding:3px 5px;border-radius:6px;cursor:pointer;}
+.emoji-btn:hover{border-color:var(--line);background:#173a2b;}
+.quick-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px 10px;border-top:1px solid var(--line);}
+.quick-btn{background:#0b1d14;border:1px solid var(--line);color:var(--text);padding:4px 10px;border-radius:14px;font-size:12px;cursor:pointer;}
+.quick-btn:hover{background:#173a2b;}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:16px;}
+.modal.open{display:flex;}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(96vw,820px);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);}
+.modal-header h3{margin:0;font-size:16px;}
+.modal-body{display:flex;gap:16px;padding:16px;overflow:auto;flex-wrap:wrap;}
+.stats-list{flex:1;min-width:180px;display:flex;flex-direction:column;gap:6px;}
+.stats-item{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#0e2419;cursor:pointer;font-size:13px;display:flex;justify-content:space-between;align-items:center;}
+.stats-item.selected{border-color:var(--gold);background:#173a2b;}
+.stats-item .team-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+.stats-item .team-dot.A{background:var(--teamA);}
+.stats-item .team-dot.B{background:var(--teamB);}
+.stats-detail{flex:2;min-width:280px;text-align:center;}
+.stats-detail h4{margin:0 0 8px;font-size:15px;}
+#radarCanvas{max-width:100%;height:auto;}
+.stats-numbers{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--text-dim);margin-top:10px;text-align:left;}
+.stats-numbers div{background:#0e2419;border:1px solid var(--line);border-radius:8px;padding:6px 10px;}
+.stats-numbers b{color:var(--text);}
+
+@media (max-width:600px){
+  .topbar{padding:8px 10px;}
+  .chip{font-size:11px;padding:3px 8px;}
+  .seat{width:54px;margin:-27px 0 0 -27px;}
+  .avatar{width:38px;height:38px;font-size:14px;}
+  .seat-name{font-size:10px;max-width:54px;}
+  .table-area{margin:6px 8px;border-radius:16px;}
+  .hand-grid .card{width:38px;height:54px;font-size:12px;}
+  .chat-drawer{width:100%;right:-100%;}
+  .chat-drawer.open{right:0;}
+  .players-panel{top:60px;left:8px;font-size:12px;padding:8px 10px;}
+}
+</style>
+</head>
+<body>
+
+<div id="lobby" class="lobby">
+  <div class="lobby-card">
+    <div class="logo">🃏</div>
+    <h1>棋牌对战</h1>
+    <p class="sub">4 / 6 / 8 人 · 抽王分伙 · 双数开局</p>
+
+    <label class="field">
+      <span>昵称</span>
+      <input id="name" placeholder="输入你的昵称" maxlength="12">
+    </label>
+
+    <label class="field">
+      <span>房间人数</span>
+      <select id="cap">
+        <option value="4">4 人房</option>
+        <option value="6">6 人房</option>
+        <option value="8">8 人房</option>
+      </select>
+    </label>
+
+    <button class="btn primary big" onclick="create()">创建房间</button>
+
+    <div class="or"><span>或加入已有房间</span></div>
+
+    <div class="join-row">
+      <input id="roomIdInput" placeholder="输入房间号" maxlength="6">
+      <button class="btn" onclick="join()">加入</button>
+    </div>
+  </div>
+</div>
+
+<div id="room" class="game" style="display:none">
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="chip">房间 <b id="rid"></b></span>
+      <span class="chip">第 <b id="roundNum">1</b> 局</span>
+    </div>
+
+    <div class="tb-center">
+      <span class="score-tag teamA">A队 <b id="scoreA">0</b></span>
+      <span class="colon">:</span>
+      <span class="score-tag teamB">B队 <b id="scoreB">0</b></span>
+    </div>
+
+    <div class="tb-right">
+      <button class="icon-btn" title="战绩" onclick="openStatsPanel()">📊</button>
+      <button class="icon-btn" title="聊天" onclick="toggleChat()">💬</button>
+    </div>
+  </header>
+
+  <main class="table-area">
+    <div class="ring" id="ring"></div>
+
+    <div class="table-center">
+      <div class="marker-info" id="markerInfo"></div>
+      <div class="last-play" id="lastPlayInfo"></div>
+      <div class="status-msg" id="msg"></div>
+    </div>
+  </main>
+
+  <div class="host-controls" id="hostControls" style="display:none">
+    <button class="btn small" id="assignBtn" onclick="assignTeams()">抽王分伙</button>
+    <button class="btn small" id="dealBtn" onclick="startDeal()">开始发牌</button>
+    <button class="btn small danger" id="endGameBtn" onclick="endGame()">结束游戏</button>
+  </div>
+
+  <footer class="bottom-bar">
+    <div class="hand-scroll">
+      <div class="hand-grid" id="handGrid"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn primary" id="playBtn" onclick="doPlay()" disabled>出牌</button>
+      <button class="btn" id="passBtn" onclick="doPass()" disabled>过</button>
+    </div>
+  </footer>
+
+  <div id="playersPanel" class="players-panel">
+    <h4>玩家列表</h4>
+    <ul id="players"></ul>
+  </div>
+
+  <aside id="chatDrawer" class="chat-drawer">
+    <div class="chat-header">
+      <span>聊天</span>
+      <button class="icon-btn" onclick="toggleChat()">✕</button>
+    </div>
+
+    <div id="chatLog" class="chat-log"></div>
+
+    <div class="chat-input-row">
+      <input id="chatInput" placeholder="输入消息...">
+      <button class="btn small" onclick="sendChat()">发送</button>
+      <button class="icon-btn" onclick="toggleEmojiPanel()">😀</button>
+    </div>
+
+    <div id="emojiPanel" class="emoji-panel"></div>
+    <div id="quickPhraseBar" class="quick-bar"></div>
+  </aside>
+
+  <div id="statsPanel" class="modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>战绩面板</h3>
+        <button class="icon-btn" onclick="closeStatsPanel()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="stats-list" id="statsPlayerList"></div>
+
+        <div class="stats-detail">
+          <h4 id="statsPlayerName">选择玩家</h4>
+          <canvas id="radarCanvas" width="340" height="340"></canvas>
+          <div id="statsNumbers" class="stats-numbers"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io()
+const el = id => document.getElementById(id)
+
+let currentRoomId = ''
+let myToken = ''
+let currentSeats = []
+let mySeat = -1
+let currentHand = []
+let selected = new Set()
+let currentTurnSeat = 0
+let currentRoom = null
+let mustPlay = false
+
+let chatLog = []
+let emojiPanelBuilt = false
+let quickBarBuilt = false
+let statsSelectedPlayerId = null
+
+const TYPE_NAME = {
+  SINGLE: '单张',
+  PAIR: '对子',
+  TRIPLE: '三张',
+  QUAD: '四张',
+  FIVE: '五张',
+  STRAIGHT: '顺子',
+  BOMB: '炸弹',
+  HONG: '轰',
+  JOKER_BOMB: '王轰'
+}
+
+const RANK_ORDER = {
+  '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
+  'J': 11, 'Q': 12, 'K': 13, 'A': 14,
+  '2': 15, '3': 16,
+  '小王': 17, '大王': 18
+}
+
+const SUIT_ORDER = { '♠': 0, '♥': 1, '♣': 2, '♦': 3, '': 4 }
+
+const EMOJIS = [
+  '😀','😁','😂','🤣','😊','😍','😘','😎','🤔','😅',
+  '😭','😡','😱','😴','🥳','😇','🙃','😏','🤯','🥺',
+  '👍','👎','👏','🙏','💪','👌','✌️','🤝','👋','🫡',
+  '❤️','💔','💯','🔥','🎉','🎊','💣','💥','🎯','🚀',
+  '🐶','🐱','🐼','🦊','🐯','🐸','🐷','🐵','🦁','🐰',
+  '🍎','🍻','🍺','☕','🎂','🍗','🍜','🍉','🍇','🍩'
+]
+
+const QUICK_PHRASES = [
+  '快点出牌',
+  '等我一下',
+  '打得不错',
+  '炸弹来了',
+  '要不起',
+  '好的',
+  '谢谢',
+  '再来一局',
+  '别急',
+  '这波稳了'
+]
+
+const lobby = el('lobby')
+const roomEl = el('room')
+const rid = el('rid')
+const playersEl = el('players')
+const msg = el('msg')
+const ring = el('ring')
+const roundNum = el('roundNum')
+const scoreA = el('scoreA')
+const scoreB = el('scoreB')
+const handGrid = el('handGrid')
+const lastPlayInfo = el('lastPlayInfo')
+const markerInfo = el('markerInfo')
+const passBtn = el('passBtn')
+const playBtn = el('playBtn')
+const endGameBtn = el('endGameBtn')
+const hostControls = el('hostControls')
+const playersPanel = el('playersPanel')
+const chatDrawer = el('chatDrawer')
+const chatLogEl = el('chatLog')
+const chatInput = el('chatInput')
+const emojiPanel = el('emojiPanel')
+const quickPhraseBar = el('quickPhraseBar')
+const statsPanel = el('statsPanel')
+const statsPlayerList = el('statsPlayerList')
+const statsPlayerName = el('statsPlayerName')
+const statsNumbers = el('statsNumbers')
+const radarCanvas = el('radarCanvas')
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]))
+}
+
+function saveSession(roomId, token) {
+  localStorage.setItem('cardRoom', JSON.stringify({ roomId, token }))
+}
+
+function clearSession() {
+  localStorage.removeItem('cardRoom')
+}
+
+function cardColor(card) {
+  if (card.rank === '大王') return 'joker-red'
+  if (card.rank === '小王') return 'joker-black'
+  if (card.suit === '♥' || card.suit === '♦') return 'red'
+  return 'black'
+}
+
+function cardFace(card) {
+  if (card.rank === '大王') {
+    return '<span class="rank">大</span><span class="suit">王</span>'
+  }
+  if (card.rank === '小王') {
+    return '<span class="rank">小</span><span class="suit">王</span>'
+  }
+  return `<span class="rank">${escapeHtml(card.rank)}</span><span class="suit">${escapeHtml(card.suit)}</span>`
+}
+
+function sortHand(hand) {
+  return [...hand].sort((a, b) => {
+    const ra = RANK_ORDER[a.rank] || 0
+    const rb = RANK_ORDER[b.rank] || 0
+    if (ra !== rb) return ra - rb
+    return (SUIT_ORDER[a.suit] || 0) - (SUIT_ORDER[b.suit] || 0)
+  })
+}
+
+function create() {
+  socket.emit('createRoom', {
+    name: (el('name').value || '').trim() || '玩家',
+    capacity: Number(el('cap').value)
+  }, res => {
+    if (!res.ok) return alert(res.msg)
+    currentRoomId = res.roomId
+    myToken = res.token
+    saveSession(res.roomId, res.token)
+    showRoom(res.room)
+    buildQuickPhrases()
+    chatLog = []
+    renderChat()
+  })
+}
+
+function join() {
+  socket.emit('joinRoom', {
+    roomId: el('roomIdInput').value.trim().toUpperCase(),
+    name: (el('name').value || '').trim() || '玩家'
+  }, res => {
+    if (!res.ok) return alert(res.msg)
+    currentRoomId = res.roomId
+    myToken = res.token
+    saveSession(res.roomId, res.token)
+    showRoom(res.room)
+    buildQuickPhrases()
+    chatLog = res.chatLog || []
+    renderChat()
+  })
+}
+
+function assignTeams() {
+  socket.emit('assignTeams', { roomId: currentRoomId }, res => {
+    if (!res.ok) msg.textContent = res.msg
+  })
+}
+
+function startDeal() {
+  socket.emit('startDeal', { roomId: currentRoomId }, res => {
+    if (!res.ok) msg.textContent = res.msg
+  })
+}
+
+function endGame() {
+  if (!confirm('确定结束游戏吗？将展示最终积分')) return
+  socket.emit('endGame', { roomId: currentRoomId }, res => {
+    if (!res.ok) msg.textContent = res.msg
+  })
+}
+
+function doPlay() {
+  if (selected.size === 0) {
+    msg.textContent = '请先选择要出的牌'
+    return
+  }
+  socket.emit('playCards', {
+    roomId: currentRoomId,
+    cardIds: [...selected]
+  }, res => {
+    if (!res.ok) msg.textContent = res.msg
+    else {
+      selected.clear()
+      renderHand()
+    }
+  })
+}
+
+function doPass() {
+  if (mustPlay) {
+    msg.textContent = '必须出牌，不能跳过'
+    return
+  }
+  socket.emit('pass', { roomId: currentRoomId }, res => {
+    if (!res.ok) msg.textContent = res.msg
+  })
+}
+
+function showRoom(room) {
+  lobby.style.display = 'none'
+  roomEl.style.display = 'flex'
+  rid.textContent = currentRoomId
+  currentRoom = room
+  renderPlayers(room)
+  renderScores(room)
+  renderGameInfo(room)
+
+  if (room.seats) {
+    currentSeats = room.seats
+    mySeat = room.seats.findIndex(s => s.id === myToken)
+    renderRing(room)
+  }
+}
+
+function renderScores(room) {
+  const sc = (room && room.scores) || { A: 0, B: 0 }
+  scoreA.textContent = sc.A || 0
+  scoreB.textContent = sc.B || 0
+}
+
+function renderPlayers(room) {
+  if (!room || !room.players) return
+  currentRoom = room
+
+  playersEl.innerHTML = room.players.map(p =>
+    `<li>${escapeHtml(p.name)}${p.id === room.hostId ? ' · 房主' : ''}${p.online ? '' : ' · 离线'}</li>`
+  ).join('')
+
+  const isHost = room.hostId === myToken
+  const canAssign = isHost && room.phase === 'lobby'
+  const canDeal = isHost && (room.phase === 'teamAssigned' || room.phase === 'roundEnd')
+  const canEnd = isHost && ['teamAssigned', 'roundEnd', 'playing'].includes(room.phase)
+
+  el('assignBtn').style.display = canAssign ? '' : 'none'
+  el('dealBtn').style.display = canDeal ? '' : 'none'
+  endGameBtn.style.display = canEnd ? '' : 'none'
+  hostControls.style.display = (canAssign || canDeal || canEnd) ? 'flex' : 'none'
+
+  playersPanel.style.display = room.phase === 'lobby' ? 'block' : 'none'
+
+  if (room.phase === 'lobby') {
+    const n = room.players.length
+    const can = n >= 4 && n <= 8 && n % 2 === 0
+    msg.textContent = can
+      ? '人数合法，房主可点「抽王分伙」'
+      : `当前 ${n} 人，需要 4/6/8 人`
+  }
+}
+
+function renderRing(room) {
+  if (!room || !room.seats) return
+  const seats = currentSeats.length ? currentSeats : room.seats
+
+  ring.querySelectorAll('.seat').forEach(e => e.remove())
+
+  const n = seats.length
+  const W = ring.clientWidth || 400
+  const H = ring.clientHeight || 400
+  const cx = W / 2
+  const cy = H / 2
+  const R = Math.min(W, H) / 2 - 42
+
+  seats.forEach(s => {
+    const angle = (2 * Math.PI * s.seat) / n - Math.PI / 2
+    const x = cx + R * Math.cos(angle)
+    const y = cy + R * Math.sin(angle)
+    const player = room.players.find(p => p.id === s.id)
+    const offline = player && !player.online
+    const isTurn = room.phase === 'playing' &&
+      seats[currentTurnSeat] &&
+      seats[currentTurnSeat].id === s.id
+
+    const div = document.createElement('div')
+    div.className = 'seat ' + s.team +
+      (offline ? ' offline' : '') +
+      (isTurn ? ' active' : '')
+
+    div.style.left = x + 'px'
+    div.style.top = y + 'px'
+    div.dataset.seat = s.seat
+
+    div.innerHTML = `
+      <div class="avatar">${escapeHtml((s.name || '?').slice(0, 1))}</div>
+      <div class="seat-name">${escapeHtml(s.name)}${s.id === myToken ? ' (我)' : ''}</div>
+      <div class="seat-tag">${s.team}队${s.isBigWang ? '·大王' : s.isSmallWang ? '·小王' : ''}</div>
+    `
+
+    ring.appendChild(div)
+  })
+}
+
+function highlightTurn() {
+  ring.querySelectorAll('.seat').forEach(el => {
+    const seatIdx = Number(el.dataset.seat)
+    el.classList.toggle('active', seatIdx === currentTurnSeat)
+  })
+}
+
+function renderGameInfo(room) {
+  if (!room) return
+
+  roundNum.textContent = room.round || 1
+
+  let text = ''
+
+  if (room.markerCard) {
+    text += `标记牌 ${room.markerCard.rank}${room.markerCard.suit || ''}`
+  }
+
+  if (room.seats && room.firstPlayerId) {
+    const fp = room.seats.find(s => s.id === room.firstPlayerId)
+    if (fp) text += (text ? ' · ' : '') + `先手 ${fp.name}`
+  }
+
+  if (!text && room.phase === 'teamAssigned') {
+    text = '分伙完成，等待发牌'
+  }
+
+  markerInfo.textContent = text
+}
+
+function renderHand() {
+  if (currentHand.length === 0) {
+    handGrid.innerHTML = '<div class="hand-empty">暂无手牌</div>'
+    return
+  }
+
+  handGrid.innerHTML = currentHand.map(c => {
+    const sel = selected.has(c.id)
+    return `<div class="card ${cardColor(c)} ${sel ? 'selected' : ''}" onclick="toggleCard('${c.id}')">${cardFace(c)}</div>`
+  }).join('')
+}
+
+function toggleCard(id) {
+  if (selected.has(id)) selected.delete(id)
+  else selected.add(id)
+  renderHand()
+}
+
+function renderLastPlay(lastPlay) {
+  if (!lastPlay) {
+    lastPlayInfo.innerHTML = '<span class="hint">自由出牌</span>'
+    return
+  }
+
+  const p = currentSeats.find(s => s.id === lastPlay.playerId)
+  const tn = TYPE_NAME[lastPlay.type] || lastPlay.type
+
+  const cardsHtml = lastPlay.cards.map(c =>
+    `<div class="card ${cardColor(c)}">${cardFace(c)}</div>`
+  ).join('')
+
+  lastPlayInfo.innerHTML = `
+    <div class="lp-header">${escapeHtml(p ? p.name : '?')} <span class="lp-type">${tn}</span></div>
+    <div class="lp-cards">${cardsHtml}</div>
+  `
+}
+
+function updatePassButton() {
+  const p = currentSeats[currentTurnSeat]
+  const isMyTurn = p && p.id === myToken
+
+  passBtn.disabled = !isMyTurn || mustPlay
+  passBtn.textContent = mustPlay ? '必须出牌' : '过'
+  playBtn.disabled = !isMyTurn
+}
+
+function updateTurnHint() {
+  if (!currentSeats.length) return
+
+  const p = currentSeats[currentTurnSeat]
+  if (!p) return
+
+  const player = currentRoom && currentRoom.players.find(pl => pl.id === p.id)
+  const isOffline = player && !player.online
+  const isMe = p.id === myToken
+
+  let hint = `轮到 ${p.name}`
+  if (isMe) hint += '（你）'
+  if (isOffline) hint += '（离线，等待重连）'
+  if (isMe && mustPlay) hint += ' · 必须出牌'
+
+  msg.textContent = hint
+  updatePassButton()
+  highlightTurn()
+}
+
+function toggleChat() {
+  chatDrawer.classList.toggle('open')
+}
+
+function buildQuickPhrases() {
+  if (quickBarBuilt) return
+
+  quickPhraseBar.innerHTML = QUICK_PHRASES.map(p =>
+    `<button class="quick-btn" onclick="sendQuick('${escapeHtml(p)}')">${escapeHtml(p)}</button>`
+  ).join('')
+
+  quickBarBuilt = true
+}
+
+function sendQuick(text) {
+  socket.emit('chat', { roomId: currentRoomId, text }, res => {
+    if (res && !res.ok) msg.textContent = res.msg
+  })
+}
+
+function renderChat() {
+  chatLogEl.innerHTML = chatLog.map(m => {
+    const teamClass = m.team === 'A' ? 'teamA' : m.team === 'B' ? 'teamB' : ''
+    const selfClass = m.playerId === myToken ? 'chat-self' : ''
+    const safeName = escapeHtml(m.name)
+
+    const body = m.type === 'emoji'
+      ? `<span class="chat-emoji">${escapeHtml(m.content)}</span>`
+      : escapeHtml(m.content)
+
+    return `<div class="chat-line ${teamClass} ${selfClass}">
+      <span class="chat-name">${safeName}${m.playerId === myToken ? '（我）' : ''}:</span>
+      <span>${body}</span>
+    </div>`
+  }).join('')
+
+  chatLogEl.scrollTop = chatLogEl.scrollHeight
+}
+
+function sendChat() {
+  const text = chatInput.value.trim()
+  if (!text) return
+
+  socket.emit('chat', { roomId: currentRoomId, text }, res => {
+    if (res && !res.ok) msg.textContent = res.msg
+    else chatInput.value = ''
+  })
+}
+
+function sendEmoji(emoji) {
+  socket.emit('chat', { roomId: currentRoomId, emoji }, res => {
+    if (res && !res.ok) msg.textContent = res.msg
+  })
+
+  emojiPanel.classList.remove('open')
+}
+
+function toggleEmojiPanel() {
+  if (!emojiPanelBuilt) {
+    emojiPanel.innerHTML = EMOJIS.map(e =>
+      `<button class="emoji-btn" onclick="sendEmoji('${e}')">${e}</button>`
+    ).join('')
+
+    emojiPanelBuilt = true
+  }
+
+  emojiPanel.classList.toggle('open')
+}
+
+chatInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendChat()
+})
+
+function openStatsPanel() {
+  if (!currentRoom || !currentRoom.players) return
+
+  statsPanel.classList.add('open')
+
+  if (!statsSelectedPlayerId) statsSelectedPlayerId = myToken
+
+  renderStatsPlayerList()
+  renderStatsForPlayer(statsSelectedPlayerId)
+}
+
+function closeStatsPanel() {
+  statsPanel.classList.remove('open')
+}
+
+function renderStatsPlayerList() {
+  statsPlayerList.innerHTML = currentRoom.players.map(p => {
+    const seat = currentSeats.find(s => s.id === p.id)
+    const team = seat ? seat.team : ''
+    const sel = p.id === statsSelectedPlayerId
+
+    return `<div class="stats-item ${sel ? 'selected' : ''}" onclick="selectStatsPlayer('${p.id}')">
+      <span>${team ? `<span class="team-dot ${team}"></span>` : ''}${escapeHtml(p.name)}${p.id === myToken ? ' (我)' : ''}</span>
+      <span style="color:var(--text-dim);font-size:11px">${team ? team + '队' : ''}</span>
+    </div>`
+  }).join('')
+}
+
+function selectStatsPlayer(playerId) {
+  statsSelectedPlayerId = playerId
+  renderStatsPlayerList()
+  renderStatsForPlayer(playerId)
+}
+
+function renderStatsForPlayer(playerId) {
+  const p = currentRoom.players.find(pl => pl.id === playerId)
+  if (!p) return
+
+  const s = p.stats || {}
+  const gp = s.gamesPlayed || 0
+
+  statsPlayerName.textContent = p.name + ' 的表现'
+
+  const dims = [
+    { label: '出完率', value: gp > 0 ? (gp - (s.capturedCount || 0)) / gp * 100 : 0 },
+    { label: '胜率', value: gp > 0 ? (s.gamesWon || 0) / gp * 100 : 0 },
+    { label: '首出率', value: gp > 0 ? Math.min(100, (s.firstOut || 0) / gp * 400) : 0 },
+    { label: '得分力', value: gp > 0 ? Math.min(100, (s.scoreEarned || 0) / gp / 4 * 100) : 0 },
+    { label: '爆发力', value: gp > 0 ? Math.min(100, ((s.hongCount || 0) + (s.bombCount || 0)) / gp * 20) : 0 },
+    { label: '接风率', value: gp > 0 ? Math.min(100, (s.jiefengCount || 0) / gp * 50) : 0 }
+  ]
+
+  drawRadar(
+    radarCanvas,
+    dims.map(d => d.value),
+    dims.map(d => d.label)
+  )
+
+  statsNumbers.innerHTML = `
+    <div>参与局数 <b>${gp}</b></div>
+    <div>获胜局数 <b>${s.gamesWon || 0}</b></div>
+    <div>首出次数 <b>${s.firstOut || 0}</b></div>
+    <div>得分贡献 <b>${s.scoreEarned || 0}</b></div>
+    <div>出轰次数 <b>${s.hongCount || 0}</b></div>
+    <div>炸弹次数 <b>${s.bombCount || 0}</b></div>
+    <div>接风次数 <b>${s.jiefengCount || 0}</b></div>
+    <div>被抓次数 <b>${s.capturedCount || 0}</b></div>
+  `
+}
+
+function drawRadar(canvas, values, labels) {
+  const ctx = canvas.getContext('2d')
+  const W = canvas.width
+  const H = canvas.height
+  const cx = W / 2
+  const cy = H / 2
+  const R = Math.min(W, H) / 2 - 40
+  const n = values.length
+
+  ctx.clearRect(0, 0, W, H)
+
+  ctx.strokeStyle = 'rgba(255,255,255,.12)'
+  ctx.lineWidth = 1
+
+  for (let level = 1; level <= 5; level++) {
+    const r = R * level / 5
+    ctx.beginPath()
+
+    for (let i = 0; i < n; i++) {
+      const ang = -Math.PI / 2 + 2 * Math.PI * i / n
+      const x = cx + r * Math.cos(ang)
+      const y = cy + r * Math.sin(ang)
+
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+    }
+
+    ctx.closePath()
+    ctx.stroke()
+  }
+
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.lineTo(cx + R * Math.cos(ang), cy + R * Math.sin(ang))
+    ctx.stroke()
+  }
+
+  ctx.beginPath()
+
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n
+    const r = R * Math.max(0, Math.min(100, values[i])) / 100
+    const x = cx + r * Math.cos(ang)
+    const y = cy + r * Math.sin(ang)
+
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
+  }
+
+  ctx.closePath()
+  ctx.fillStyle = 'rgba(232,200,122,.25)'
+  ctx.fill()
+  ctx.strokeStyle = '#e8c87a'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n
+    const r = R * Math.max(0, Math.min(100, values[i])) / 100
+
+    ctx.beginPath()
+    ctx.arc(cx + r * Math.cos(ang), cy + r * Math.sin(ang), 4, 0, Math.PI * 2)
+    ctx.fillStyle = '#e8c87a'
+    ctx.fill()
+  }
+
+  ctx.fillStyle = '#eaf3ee'
+  ctx.font = '12px sans-serif'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + 2 * Math.PI * i / n
+    ctx.fillText(
+      labels[i],
+      cx + (R + 24) * Math.cos(ang),
+      cy + (R + 24) * Math.sin(ang)
+    )
+  }
+}
+
+socket.on('roomUpdate', room => {
+  if (!currentRoomId) return
+  showRoom(room)
+
+  if (statsPanel.classList.contains('open')) {
+    renderStatsPlayerList()
+    if (statsSelectedPlayerId) renderStatsForPlayer(statsSelectedPlayerId)
+  }
+})
+
+socket.on('teamsAssigned', ({ room, seats }) => {
+  showRoom(room)
+  currentSeats = seats
+  mySeat = seats.findIndex(s => s.id === myToken)
+  msg.textContent = '分伙完成：大王队(A) vs 小王队(B)'
+  renderGameInfo(room)
+  renderRing(room)
+})
+
+socket.on('markerPreview', ({ markerCard, perPlayer }) => {
+  markerInfo.textContent = `首局标记牌 ${markerCard.rank}${markerCard.suit || ''}，每人 ${perPlayer} 张`
+})
+
+socket.on('deal', ({ round, markerCard, firstPlayerId, currentTurnSeat: turn, seats, mustPlay: mp }) => {
+  currentSeats = seats
+  mySeat = seats.findIndex(s => s.id === myToken)
+  currentTurnSeat = turn
+  mustPlay = !!mp
+
+  if (currentRoom) {
+    currentRoom.round = round
+    currentRoom.markerCard = markerCard
+    currentRoom.firstPlayerId = firstPlayerId
+    currentRoom.seats = seats
+    currentRoom.phase = 'playing'
+    currentRoom.currentTurnSeat = turn
+    renderPlayers(currentRoom)
+    renderGameInfo(currentRoom)
+    renderRing(currentRoom)
+  }
+
+  renderLastPlay(null)
+  selected.clear()
+  updateTurnHint()
+})
+
+socket.on('yourHand', ({ hand }) => {
+  currentHand = sortHand(hand || [])
+  selected.clear()
+  renderHand()
+})
+
+socket.on('played', ({ playerId, cards, play, currentTurnSeat: turn, lastPlay, mustPlay: mp }) => {
+  currentTurnSeat = turn
+  mustPlay = !!mp
+
+  renderLastPlay(lastPlay)
+
+  if (currentRoom) renderRing(currentRoom)
+
+  updateTurnHint()
+})
+
+socket.on('passed', ({ playerId, currentTurnSeat: turn, lastPlay, jiefeng, mustPlay: mp }) => {
+  currentTurnSeat = turn
+  mustPlay = !!mp
+
+  if (!lastPlay) {
+    renderLastPlay(null)
+    if (jiefeng) msg.textContent = '队友接风，自由出牌'
+  }
+
+  if (currentRoom) renderRing(currentRoom)
+
+  updateTurnHint()
+})
+
+socket.on('roundEnd', ({ firstOutId, firstOutTeam, winnerTeam, captured, scored, scores }) => {
+  renderScores({ scores })
+
+  if (currentRoom) {
+    currentRoom.phase = 'roundEnd'
+    currentRoom.scores = scores
+    renderPlayers(currentRoom)
+  }
+
+  if (!scored) {
+    msg.textContent = `本局结束，首出队伍与先出完队伍不同，双方不记分。A ${scores.A} : ${scores.B} B`
+  } else {
+    msg.textContent = `本局结束，${winnerTeam}队获胜，+${captured} 分。A ${scores.A} : ${scores.B} B`
+  }
+
+  playBtn.disabled = true
+  passBtn.disabled = true
+})
+
+socket.on('gameEnded', ({ scores }) => {
+  renderScores({ scores })
+
+  if (currentRoom) {
+    currentRoom.phase = 'finished'
+    currentRoom.scores = scores
+    renderPlayers(currentRoom)
+  }
+
+  msg.textContent = `游戏结束！A队 ${scores.A} : ${scores.B} B队`
+  playBtn.disabled = true
+  passBtn.disabled = true
+})
+
+socket.on('hostChanged', ({ hostId }) => {
+  if (currentRoom) {
+    currentRoom.hostId = hostId
+    renderPlayers(currentRoom)
+  }
+})
+
+socket.on('chatMessage', message => {
+  chatLog.push(message)
+  if (chatLog.length > 200) chatLog = chatLog.slice(-200)
+  renderChat()
+})
+
+socket.on('connect', () => {
+  const saved = JSON.parse(localStorage.getItem('cardRoom') || 'null')
+  if (!saved || !saved.token || !saved.roomId) return
+
+  socket.emit('reconnect', {
+    roomId: saved.roomId,
+    token: saved.token
+  }, res => {
+    if (!res.ok) {
+      clearSession()
+      return
+    }
+
+    currentRoomId = res.roomId
+    myToken = res.token
+
+    showRoom(res.room)
+    buildQuickPhrases()
+
+    chatLog = res.chatLog || []
+    renderChat()
+
+    renderGameInfo(res.room)
+
+    if (res.room.phase === 'playing') {
+      currentHand = sortHand(res.myHand || [])
+      mySeat = res.mySeat
+      currentTurnSeat = res.room.currentTurnSeat
+      mustPlay = !!res.room.mustPlay
+      renderHand()
+      renderLastPlay(res.room.lastPlay)
+      if (currentRoom) renderRing(currentRoom)
+      updateTurnHint()
+    } else {
+      playBtn.disabled = true
+      passBtn.disabled = true
+      renderLastPlay(res.room.lastPlay)
+
+      if (res.room.phase === 'roundEnd') {
+        msg.textContent = '本局已结束，等待房主发下一局'
+      } else if (res.room.phase === 'finished') {
+        msg.textContent = `游戏已结束，A队 ${res.room.scores.A} : ${res.room.scores.B} B队`
+      } else if (res.room.phase === 'teamAssigned') {
+        msg.textContent = '分伙完成，等待房主发牌'
+      }
+    }
+  })
+})
+
+window.addEventListener('resize', () => {
+  if (currentRoom && currentRoom.seats) renderRing(currentRoom)
+})
+</script>
+</body>
+</html>
