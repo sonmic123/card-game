@@ -27,6 +27,7 @@ html,body{
 }
 button{font-family:inherit;}
 
+/* 大厅 */
 .lobby{display:flex;align-items:center;justify-content:center;height:100%;padding:20px;}
 .lobby-card{
   width:min(92vw,380px);
@@ -64,6 +65,7 @@ button{font-family:inherit;}
 .join-row{display:flex;gap:8px;}
 .join-row input{flex:1;}
 
+/* 主界面 */
 .game{position:relative;height:100%;display:flex;flex-direction:column;}
 .topbar{
   display:flex;align-items:center;justify-content:space-between;
@@ -84,6 +86,7 @@ button{font-family:inherit;}
 .icon-btn{background:#0e2419;border:1px solid var(--line);color:var(--text);width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer;}
 .icon-btn:hover{background:#173a2b;}
 
+/* 牌桌 */
 .table-area{
   position:relative;flex:1 1 auto;margin:10px 12px;border-radius:24px;
   background:radial-gradient(ellipse at 50% 40%,#1a6b46 0%,#0d3824 70%,#072617 100%);
@@ -94,6 +97,7 @@ button{font-family:inherit;}
 .ring{position:absolute;inset:0;}
 .seat{position:absolute;width:64px;margin:-32px 0 0 -32px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s;}
 .avatar{
+  position:relative;
   width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:700;color:#fff;border:2px solid rgba(255,255,255,.25);
   box-shadow:0 4px 10px rgba(0,0,0,.4);
@@ -108,7 +112,73 @@ button{font-family:inherit;}
 }
 .seat-name{font-size:11px;color:var(--text);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis;}
 .seat-tag{font-size:9px;color:var(--text-dim);}
+.seat-joker-tag{
+  font-size:10px;color:#ffe58f;background:rgba(0,0,0,.5);
+  border:1px solid rgba(246,224,94,.65);border-radius:8px;
+  padding:0 5px;margin-top:1px;white-space:nowrap;
+}
 
+/* 已出完 */
+.finished-badge{
+  display:none;margin-top:2px;padding:1px 7px;border-radius:8px;
+  background:#2f855a;color:#fff;font-size:10px;font-weight:700;
+  border:1px solid #68d391;box-shadow:0 0 8px rgba(72,187,120,.55);white-space:nowrap;
+}
+.seat.finished .finished-badge{display:block;}
+.seat.finished .avatar{
+  background:linear-gradient(180deg,#48bb78,#2f855a) !important;
+  border-color:#9ae6b4;
+  box-shadow:0 0 0 2px #68d391,0 0 14px rgba(72,187,120,.55);
+  opacity:.85;
+}
+.seat.finished .avatar::after{
+  content:"✓";position:absolute;right:-2px;bottom:-2px;
+  width:16px;height:16px;border-radius:50%;
+  background:#2f855a;border:1px solid #9ae6b4;
+  color:#fff;font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.seat.finished .seat-name,.seat.finished .seat-tag{opacity:.65;}
+.seat.finished.active .avatar{animation:none;}
+
+/* 第一个出完 */
+.seat.first-out .avatar{
+  background:linear-gradient(180deg,#f6e05e,#d69e2e) !important;
+  border:2px solid #fff3bf;
+  box-shadow:0 0 0 3px #f6e05e,0 0 25px #f6e05e,0 0 45px rgba(246,224,94,.7);
+  animation:firstOutGlow 1.4s ease-in-out infinite;
+  color:#4a2c00;
+}
+.seat.first-out .avatar::before{
+  content:"👑";position:absolute;top:-20px;left:50%;transform:translateX(-50%);
+  font-size:18px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
+  animation:crownFloat 1.2s ease-in-out infinite;
+}
+.seat.first-out::after{
+  content:"";position:absolute;width:66px;height:66px;
+  left:50%;top:22px;transform:translate(-50%,-50%);
+  border-radius:50%;border:2px dashed #f6e05e;
+  animation:spinRing 4s linear infinite;pointer-events:none;opacity:.75;
+}
+.seat.first-out .finished-badge{
+  display:block;background:linear-gradient(90deg,#d69e2e,#f6e05e);
+  color:#3b2300;border-color:#fff3bf;box-shadow:0 0 10px rgba(246,224,94,.8);
+}
+.seat.first-out .seat-name{color:#ffe58f;font-weight:800;text-shadow:0 0 8px rgba(246,224,94,.8);}
+@keyframes firstOutGlow{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 3px #f6e05e,0 0 20px #f6e05e;}
+  50%{transform:scale(1.08);box-shadow:0 0 0 4px #fff3bf,0 0 36px #f6e05e,0 0 55px rgba(246,224,94,.9);}
+}
+@keyframes crownFloat{
+  0%,100%{transform:translateX(-50%) translateY(0) rotate(-6deg);}
+  50%{transform:translateX(-50%) translateY(-4px) rotate(6deg);}
+}
+@keyframes spinRing{
+  from{transform:translate(-50%,-50%) rotate(0deg);}
+  to{transform:translate(-50%,-50%) rotate(360deg);}
+}
+
+/* 桌面中心 */
 .table-center{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:6px;align-items:center;max-width:72%;
@@ -121,35 +191,158 @@ button{font-family:inherit;}
 .hint{color:var(--text-dim);font-size:12px;}
 .status-msg{font-size:13px;color:var(--gold);min-height:18px;}
 
-.card{
-  background:#fff;color:var(--black);border-radius:5px;border:1px solid #cbd5e0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  font-weight:700;line-height:1.1;box-shadow:0 2px 4px rgba(0,0,0,.35);
-  cursor:pointer;transition:transform .12s,box-shadow .12s;
+/* 亮王 */
+.joker-reveal-area{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:92%;z-index:12;pointer-events:none;
 }
-.card.red{color:var(--red);}
-.card.joker-red{color:#c0392b;background:linear-gradient(180deg,#fff,#ffe9e9);}
-.card.joker-black{color:#222;background:linear-gradient(180deg,#fff,#e8e8e8);}
-.card .rank{font-size:14px;}
-.card .suit{font-size:13px;}
+.joker-reveal-chip{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(14,36,25,.9);border:1px solid var(--gold);
+  border-radius:999px;padding:2px 8px;font-size:11px;color:var(--text);
+  box-shadow:0 2px 10px rgba(0,0,0,.45);
+}
+.joker-reveal-chip .jr-name{font-weight:700;color:var(--gold);}
+.joker-mini{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:24px;border-radius:3px;background:#fff;color:#c81e1e;
+  font-size:10px;font-weight:900;border:1px solid #cbd5e0;
+}
+.joker-mini.small{color:#1f2937;}
 
+/* 扑克牌 */
+.card{
+  position:relative;
+  background:linear-gradient(145deg,#ffffff 0%,#f7f9fc 65%,#e6ecf4 100%);
+  color:var(--black);border-radius:8px;border:1px solid #cfd8e3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;line-height:1;
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.95) inset,
+    0 -1px 0 rgba(0,0,0,.08) inset,
+    0 5px 12px rgba(0,0,0,.42),
+    0 1px 2px rgba(0,0,0,.5);
+  cursor:pointer;overflow:hidden;user-select:none;
+  transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .14s;
+}
+.card.red{color:#d92d20;}
+.card.black{color:#1a202c;}
+.card.joker-red{
+  color:#c81e1e;background:linear-gradient(150deg,#fffdf5 0%,#fff4e5 55%,#ffe4cc 100%);
+  border-color:#f3c68f;
+}
+.card.joker-black{
+  color:#1f2937;background:linear-gradient(150deg,#ffffff 0%,#edf2f7 60%,#dbe4ee 100%);
+  border-color:#a0aec0;
+}
+.card .corner{
+  position:absolute;top:3px;left:4px;display:flex;flex-direction:column;
+  align-items:center;line-height:1;z-index:2;
+}
+.card .c-rank{font-size:13px;font-weight:900;letter-spacing:-.5px;}
+.card .c-suit{font-size:11px;margin-top:1px;}
+.card .watermark{
+  position:absolute;right:4px;bottom:2px;font-size:26px;opacity:.15;pointer-events:none;
+}
+.card .watermark.joker-wm{opacity:.26;font-size:23px;}
+.lp-cards .card{width:44px;height:62px;}
+
+/* 发牌特效 */
+#dealFx{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  pointer-events:none;z-index:30;display:none;
+}
+#dealFx.active{display:block;}
+.deal-ring{
+  width:64px;height:86px;border-radius:8px;
+  background:linear-gradient(145deg,#fff,#d8e1ec);
+  border:2px solid var(--gold);
+  box-shadow:0 0 26px var(--gold),0 8px 20px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  animation:dealPulse .45s ease-out infinite alternate;
+}
+@keyframes dealPulse{
+  from{transform:scale(.92) rotate(-4deg);opacity:.85;}
+  to{transform:scale(1.08) rotate(4deg);opacity:1;}
+}
+@keyframes dealCardIn{
+  0%{opacity:0;transform:translate(-38vw,-42vh) scale(.15) rotate(-28deg);}
+  65%{opacity:1;transform:translate(0,-7px) scale(1.04) rotate(2deg);}
+  100%{opacity:1;transform:translate(0,0) scale(1) rotate(0deg);}
+}
+.hand-grid .card.deal-in{
+  animation:dealCardIn .42s cubic-bezier(.2,.85,.25,1) both;
+  animation-delay:calc(var(--i,0) * 10ms);
+}
+
+/* 手牌区域 */
 .host-controls{display:flex;gap:8px;justify-content:center;padding:0 12px 8px;flex:0 0 auto;}
-
 .bottom-bar{
   flex:0 0 auto;
   background:linear-gradient(0deg,rgba(8,28,18,.95),rgba(8,28,18,.5));
   border-top:1px solid var(--line);padding:8px 12px 12px;
 }
-.hand-scroll{overflow-x:auto;overflow-y:visible;padding:14px 4px 6px;scrollbar-width:thin;}
+.one-card-alert{
+  text-align:center;color:#f56565;font-weight:700;font-size:14px;
+  padding:5px 0;background:rgba(229,62,62,.18);
+  border:1px solid rgba(245,101,101,.5);border-radius:8px;margin-bottom:4px;
+}
+.hand-scroll{
+  overflow-y:auto;overflow-x:hidden;max-height:175px;
+  padding:12px 4px 6px;scrollbar-width:thin;
+}
 .hand-scroll::-webkit-scrollbar{height:6px;}
 .hand-scroll::-webkit-scrollbar-thumb{background:#2e6a4d;border-radius:3px;}
-.hand-grid{display:flex;gap:2px;min-width:max-content;}
-.hand-grid .card{flex:0 0 auto;width:42px;height:60px;font-size:13px;}
-.hand-grid .card.selected{transform:translateY(-12px);box-shadow:0 0 0 2px var(--gold),0 8px 16px rgba(0,0,0,.5);border-color:var(--gold);}
+.hand-grid{
+  display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end;min-width:0;
+}
+.hand-group{
+  position:relative;display:flex;align-items:flex-end;
+  padding:11px 6px 4px 5px;border-radius:10px;
+  background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);
+}
+.hand-group.hong-group{
+  background:rgba(245,101,101,.18);
+  border:1px solid rgba(245,101,101,.65);
+  box-shadow:0 0 10px rgba(245,101,101,.3);
+}
+.hong-mark{
+  position:absolute;top:-5px;left:4px;background:#e53e3e;color:#fff;
+  font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;z-index:6;
+}
+.hand-group.bomb-group{
+  background:rgba(246,224,94,.18);
+  border:1px solid rgba(246,224,94,.8);
+  box-shadow:0 0 10px rgba(246,224,94,.35);
+}
+.bomb-mark{
+  position:absolute;top:-5px;left:4px;background:#d69e2e;color:#2d1a00;
+  font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;z-index:6;
+}
+.hand-group.joker-bomb-group{
+  background:rgba(159,122,234,.25);
+  border:1px solid rgba(183,148,244,.85);
+  box-shadow:0 0 10px rgba(159,122,234,.45);
+}
+.joker-bomb-mark{
+  position:absolute;top:-5px;left:4px;background:#805ad5;color:#fff;
+  font-size:10px;font-weight:800;padding:1px 5px;border-radius:4px;z-index:6;
+}
+.hand-group .card{width:48px;height:68px;font-size:12px;flex:0 0 auto;}
+.hand-group .card:not(:first-child){margin-left:-26px;}
+.hand-group .card.selected{
+  transform:translateY(-14px);z-index:30;
+  box-shadow:0 0 0 2px var(--gold),0 10px 18px rgba(0,0,0,.55);
+}
 .hand-empty{color:var(--text-dim);font-size:13px;padding:10px;}
+.selected-preview{
+  font-size:12px;color:var(--text-dim);text-align:center;margin-top:4px;min-height:16px;
+}
+.selected-preview.warn{color:#feb2b2;font-weight:700;}
 .action-row{display:flex;gap:10px;margin-top:8px;}
 .action-row .btn{flex:1;}
 
+/* 玩家列表 */
 .players-panel{
   position:absolute;left:12px;top:70px;
   background:rgba(14,36,25,.92);border:1px solid var(--line);
@@ -159,6 +352,7 @@ button{font-family:inherit;}
 .players-panel ul{list-style:none;margin:0;padding:0;}
 .players-panel li{padding:2px 0;}
 
+/* 聊天 */
 .chat-drawer{
   position:fixed;top:0;right:-380px;bottom:0;width:340px;
   background:var(--panel);border-left:1px solid var(--line);
@@ -184,6 +378,7 @@ button{font-family:inherit;}
 .quick-btn{background:#0b1d14;border:1px solid var(--line);color:var(--text);padding:4px 10px;border-radius:14px;font-size:12px;cursor:pointer;}
 .quick-btn:hover{background:#173a2b;}
 
+/* 战绩 */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:16px;}
 .modal.open{display:flex;}
 .modal-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(96vw,820px);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -203,6 +398,26 @@ button{font-family:inherit;}
 .stats-numbers div{background:#0e2419;border:1px solid var(--line);border-radius:8px;padding:6px 10px;}
 .stats-numbers b{color:var(--text);}
 
+/* 首出庆祝 */
+#firstOutBanner{
+  position:fixed;left:50%;top:28%;
+  transform:translate(-50%,-50%) scale(.6);
+  background:linear-gradient(135deg,rgba(214,158,46,.96),rgba(246,224,94,.96));
+  color:#3b2300;padding:14px 28px;border-radius:999px;
+  font-size:18px;font-weight:900;letter-spacing:1px;
+  box-shadow:0 10px 40px rgba(246,224,94,.6),0 0 0 2px #fff3bf inset;
+  z-index:120;opacity:0;pointer-events:none;white-space:nowrap;
+  transition:all .35s cubic-bezier(.2,1.4,.4,1);
+}
+#firstOutBanner.show{opacity:1;transform:translate(-50%,-50%) scale(1.05);}
+#confettiLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:115;}
+.confetti-piece{position:absolute;top:-20px;font-size:18px;animation:confettiFall linear forwards;}
+@keyframes confettiFall{
+  0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}
+  80%{opacity:1;}
+  100%{transform:translateY(105vh) rotate(540deg) scale(.8);opacity:0;}
+}
+
 @media (max-width:600px){
   .topbar{padding:8px 10px;}
   .chip{font-size:11px;padding:3px 8px;}
@@ -210,7 +425,10 @@ button{font-family:inherit;}
   .avatar{width:38px;height:38px;font-size:14px;}
   .seat-name{font-size:10px;max-width:54px;}
   .table-area{margin:6px 8px;border-radius:16px;}
-  .hand-grid .card{width:38px;height:54px;font-size:12px;}
+  .hand-scroll{max-height:168px;}
+  .hand-group .card{width:44px;height:62px;}
+  .hand-group .card:not(:first-child){margin-left:-24px;}
+  .lp-cards .card{width:38px;height:54px;}
   .chat-drawer{width:100%;right:-100%;}
   .chat-drawer.open{right:0;}
   .players-panel{top:60px;left:8px;font-size:12px;padding:8px 10px;}
@@ -253,6 +471,7 @@ button{font-family:inherit;}
 <div id="room" class="game" style="display:none">
   <header class="topbar">
     <div class="tb-left">
+      <button class="icon-btn" title="返回大厅" onclick="leaveRoom()">←</button>
       <span class="chip">房间 <b id="rid"></b></span>
       <span class="chip">第 <b id="roundNum">1</b> 局</span>
     </div>
@@ -270,7 +489,9 @@ button{font-family:inherit;}
   </header>
 
   <main class="table-area">
+    <div id="jokerRevealArea" class="joker-reveal-area"></div>
     <div class="ring" id="ring"></div>
+    <div id="dealFx"><div class="deal-ring">🃏</div></div>
 
     <div class="table-center">
       <div class="marker-info" id="markerInfo"></div>
@@ -286,12 +507,14 @@ button{font-family:inherit;}
   </div>
 
   <footer class="bottom-bar">
+    <div id="oneCardAlert" class="one-card-alert" style="display:none">剩余牌数仅剩1张</div>
     <div class="hand-scroll">
       <div class="hand-grid" id="handGrid"></div>
     </div>
-
+    <div id="selectedPreview" class="selected-preview">未选牌</div>
     <div class="action-row">
       <button class="btn primary" id="playBtn" onclick="doPlay()" disabled>出牌</button>
+      <button class="btn" id="hintBtn" onclick="doHint()" disabled>提示</button>
       <button class="btn" id="passBtn" onclick="doPass()" disabled>过</button>
     </div>
   </footer>
@@ -306,15 +529,12 @@ button{font-family:inherit;}
       <span>聊天</span>
       <button class="icon-btn" onclick="toggleChat()">✕</button>
     </div>
-
     <div id="chatLog" class="chat-log"></div>
-
     <div class="chat-input-row">
       <input id="chatInput" placeholder="输入消息...">
       <button class="btn small" onclick="sendChat()">发送</button>
       <button class="icon-btn" onclick="toggleEmojiPanel()">😀</button>
     </div>
-
     <div id="emojiPanel" class="emoji-panel"></div>
     <div id="quickPhraseBar" class="quick-bar"></div>
   </aside>
@@ -325,10 +545,8 @@ button{font-family:inherit;}
         <h3>战绩面板</h3>
         <button class="icon-btn" onclick="closeStatsPanel()">✕</button>
       </div>
-
       <div class="modal-body">
         <div class="stats-list" id="statsPlayerList"></div>
-
         <div class="stats-detail">
           <h4 id="statsPlayerName">选择玩家</h4>
           <canvas id="radarCanvas" width="340" height="340"></canvas>
@@ -338,6 +556,9 @@ button{font-family:inherit;}
     </div>
   </div>
 </div>
+
+<div id="firstOutBanner">🎉 首出诞生！</div>
+<div id="confettiLayer"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -358,6 +579,7 @@ let chatLog = []
 let emojiPanelBuilt = false
 let quickBarBuilt = false
 let statsSelectedPlayerId = null
+let dealFxTimer = null
 
 const TYPE_NAME = {
   SINGLE: '单张',
@@ -390,16 +612,8 @@ const EMOJIS = [
 ]
 
 const QUICK_PHRASES = [
-  '快点出牌',
-  '等我一下',
-  '打得不错',
-  '炸弹来了',
-  '要不起',
-  '好的',
-  '谢谢',
-  '再来一局',
-  '别急',
-  '这波稳了'
+  '快点出牌','等我一下','打得不错','炸弹来了','要不起',
+  '好的','谢谢','再来一局','别急','这波稳了'
 ]
 
 const lobby = el('lobby')
@@ -416,6 +630,7 @@ const lastPlayInfo = el('lastPlayInfo')
 const markerInfo = el('markerInfo')
 const passBtn = el('passBtn')
 const playBtn = el('playBtn')
+const hintBtn = el('hintBtn')
 const endGameBtn = el('endGameBtn')
 const hostControls = el('hostControls')
 const playersPanel = el('playersPanel')
@@ -457,21 +672,129 @@ function cardColor(card) {
 
 function cardFace(card) {
   if (card.rank === '大王') {
-    return '<span class="rank">大</span><span class="suit">王</span>'
+    return `
+      <div class="corner"><span class="c-rank">大</span><span class="c-suit">王</span></div>
+      <div class="watermark joker-wm">👑</div>
+    `
   }
   if (card.rank === '小王') {
-    return '<span class="rank">小</span><span class="suit">王</span>'
+    return `
+      <div class="corner"><span class="c-rank">小</span><span class="c-suit">王</span></div>
+      <div class="watermark joker-wm">🃏</div>
+    `
   }
-  return `<span class="rank">${escapeHtml(card.rank)}</span><span class="suit">${escapeHtml(card.suit)}</span>`
+  const r = escapeHtml(card.rank)
+  const s = escapeHtml(card.suit)
+  return `
+    <div class="corner"><span class="c-rank">${r}</span><span class="c-suit">${s}</span></div>
+    <div class="watermark">${s}</div>
+  `
 }
 
 function sortHand(hand) {
+  const rankCounts = {}
+  for (const c of hand) {
+    rankCounts[c.rank] = (rankCounts[c.rank] || 0) + 1
+  }
   return [...hand].sort((a, b) => {
+    const aIsHong = (rankCounts[a.rank] || 0) >= 6 ? 1 : 0
+    const bIsHong = (rankCounts[b.rank] || 0) >= 6 ? 1 : 0
+    if (aIsHong !== bIsHong) return aIsHong - bIsHong
+
     const ra = RANK_ORDER[a.rank] || 0
     const rb = RANK_ORDER[b.rank] || 0
     if (ra !== rb) return ra - rb
     return (SUIT_ORDER[a.suit] || 0) - (SUIT_ORDER[b.suit] || 0)
   })
+}
+
+function buildHandGroups(hand) {
+  const rankGroups = {}
+  for (const c of hand) {
+    if (!rankGroups[c.rank]) rankGroups[c.rank] = []
+    rankGroups[c.rank].push(c)
+  }
+
+  const bombGroups = []
+  const hongGroups = []
+  const normalGroups = []
+
+  for (const rank of Object.keys(rankGroups)) {
+    const cards = rankGroups[rank]
+
+    if (rank === '小王' || rank === '大王') {
+      if (cards.length >= 3) {
+        bombGroups.push({
+          type: 'JOKER_BOMB',
+          label: '王轰',
+          rank,
+          cards: [...cards]
+        })
+      } else {
+        normalGroups.push({
+          type: 'NORMAL',
+          rank,
+          cards: [...cards]
+        })
+      }
+      continue
+    }
+
+    const suitMap = {}
+    for (const c of cards) {
+      if (!suitMap[c.suit]) suitMap[c.suit] = []
+      suitMap[c.suit].push(c)
+    }
+
+    const remaining = []
+    for (const suit of Object.keys(suitMap)) {
+      const scards = suitMap[suit]
+      if (scards.length >= 3) {
+        bombGroups.push({
+          type: 'BOMB',
+          label: '炸弹',
+          rank,
+          suit,
+          cards: scards
+        })
+      } else {
+        remaining.push(...scards)
+      }
+    }
+
+    if (remaining.length >= 6) {
+      hongGroups.push({
+        type: 'HONG',
+        label: '轰',
+        rank,
+        cards: remaining
+      })
+    } else if (remaining.length > 0) {
+      normalGroups.push({
+        type: 'NORMAL',
+        rank,
+        cards: remaining
+      })
+    }
+  }
+
+  normalGroups.sort((a, b) => (RANK_ORDER[a.rank] || 0) - (RANK_ORDER[b.rank] || 0))
+  for (const g of normalGroups) {
+    g.cards.sort((a, b) => (SUIT_ORDER[a.suit] || 0) - (SUIT_ORDER[b.suit] || 0))
+  }
+
+  bombGroups.sort((a, b) => {
+    const ra = RANK_ORDER[a.rank] || 0
+    const rb = RANK_ORDER[b.rank] || 0
+    if (ra !== rb) return ra - rb
+    const sa = SUIT_ORDER[a.suit || ''] || 0
+    const sb = SUIT_ORDER[b.suit || ''] || 0
+    return sa - sb
+  })
+
+  hongGroups.sort((a, b) => (RANK_ORDER[a.rank] || 0) - (RANK_ORDER[b.rank] || 0))
+
+  return [...normalGroups, ...bombGroups, ...hongGroups]
 }
 
 function create() {
@@ -506,6 +829,50 @@ function join() {
   })
 }
 
+function leaveRoom() {
+  if (!confirm('确定要离开房间返回大厅吗？')) return
+
+  socket.emit('leaveRoom', { roomId: currentRoomId }, () => {
+    resetToLobby()
+  })
+}
+
+function resetToLobby() {
+  clearSession()
+
+  currentRoomId = ''
+  myToken = ''
+  currentSeats = []
+  mySeat = -1
+  currentHand = []
+  selected.clear()
+  currentTurnSeat = 0
+  currentRoom = null
+  mustPlay = false
+  chatLog = []
+  statsSelectedPlayerId = null
+
+  roomEl.style.display = 'none'
+  lobby.style.display = 'flex'
+
+  chatDrawer.classList.remove('open')
+  statsPanel.classList.remove('open')
+  emojiPanel.classList.remove('open')
+
+  handGrid.innerHTML = ''
+  lastPlayInfo.innerHTML = ''
+  markerInfo.textContent = ''
+  msg.textContent = ''
+  ring.innerHTML = ''
+  el('roomIdInput').value = ''
+  el('oneCardAlert').style.display = 'none'
+  el('jokerRevealArea').innerHTML = ''
+  el('selectedPreview').textContent = '未选牌'
+  el('selectedPreview').className = 'selected-preview'
+  el('firstOutBanner').classList.remove('show')
+  el('confettiLayer').innerHTML = ''
+}
+
 function assignTeams() {
   socket.emit('assignTeams', { roomId: currentRoomId }, res => {
     if (!res.ok) msg.textContent = res.msg
@@ -525,11 +892,418 @@ function endGame() {
   })
 }
 
+function analyzePlayClient(cards) {
+  if (!cards || cards.length === 0) return null
+  const len = cards.length
+  const rankMap = {}
+  const suitRankMap = {}
+
+  for (const c of cards) {
+    rankMap[c.rank] = (rankMap[c.rank] || 0) + 1
+    const key = `${c.rank}|${c.suit}`
+    suitRankMap[key] = (suitRankMap[key] || 0) + 1
+  }
+
+  const uniqueRanks = Object.keys(rankMap)
+
+  for (const jr of ['小王', '大王']) {
+    if (rankMap[jr] && rankMap[jr] === len && len >= 3) {
+      return { type: 'JOKER_BOMB', rankKey: jr, rankVal: RANK_ORDER[jr], length: len }
+    }
+  }
+
+  for (const key of Object.keys(suitRankMap)) {
+    if (suitRankMap[key] === len && len >= 3) {
+      const [rank, suit] = key.split('|')
+      return { type: 'BOMB', rankKey: rank, suit, rankVal: RANK_ORDER[rank], length: len }
+    }
+  }
+
+  if (uniqueRanks.length === 1) {
+    const rank = uniqueRanks[0]
+    const rankVal = RANK_ORDER[rank]
+    if (len === 1) return { type: 'SINGLE', rankKey: rank, rankVal, length: len }
+    if (len === 2) return { type: 'PAIR', rankKey: rank, rankVal, length: len }
+    if (len === 3) return { type: 'TRIPLE', rankKey: rank, rankVal, length: len }
+    if (len === 4) return { type: 'QUAD', rankKey: rank, rankVal, length: len }
+    if (len === 5) return { type: 'FIVE', rankKey: rank, rankVal, length: len }
+    if (len >= 6) return { type: 'HONG', rankKey: rank, rankVal, length: len }
+  }
+
+  if (len >= 6 && uniqueRanks.length >= 2) {
+    const forbidden = ['2', '3', '小王', '大王']
+    if (!uniqueRanks.some(r => forbidden.includes(r))) {
+      const counts = uniqueRanks.map(r => rankMap[r])
+      const sameCount = counts.every(c => c === counts[0])
+      if (sameCount) {
+        const vals = uniqueRanks.map(r => RANK_ORDER[r]).sort((a, b) => a - b)
+        let ok = true
+        for (let i = 1; i < vals.length; i++) {
+          if (vals[i] !== vals[i - 1] + 1) {
+            ok = false
+            break
+          }
+        }
+        if (ok) {
+          const maxRank = uniqueRanks.reduce((a, b) =>
+            RANK_ORDER[a] > RANK_ORDER[b] ? a : b
+          )
+          return { type: 'STRAIGHT', rankKey: maxRank, rankVal: RANK_ORDER[maxRank], length: len }
+        }
+      }
+    }
+  }
+
+  return null
+}
+
+function canBeatClient(play, lastPlay) {
+  if (!lastPlay) return true
+
+  if (play.type === 'JOKER_BOMB') {
+    if (lastPlay.type !== 'JOKER_BOMB') {
+      if (lastPlay.type === 'BOMB') {
+        return play.length > lastPlay.length ||
+          (play.length === lastPlay.length && play.rankVal > lastPlay.rankVal)
+      }
+      return true
+    }
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
+    return play.rankVal > lastPlay.rankVal
+  }
+
+  if (play.type === 'BOMB') {
+    if (lastPlay.type === 'JOKER_BOMB') return false
+    if (lastPlay.type !== 'BOMB') return true
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
+    return play.rankVal > lastPlay.rankVal
+  }
+
+  if (play.type === 'HONG') {
+    if (lastPlay.type === 'BOMB' || lastPlay.type === 'JOKER_BOMB') return false
+    if (lastPlay.type !== 'HONG') return true
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
+    return play.rankVal > lastPlay.rankVal
+  }
+
+  if (['HONG', 'BOMB', 'JOKER_BOMB'].includes(lastPlay.type)) return false
+  if (play.type !== lastPlay.type) return false
+
+  if (play.type === 'STRAIGHT') {
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
+    return play.rankVal > lastPlay.rankVal
+  }
+
+  return play.rankVal > lastPlay.rankVal
+}
+
+function pickCardsAvoidBomb(cards, suitGroups, need) {
+  if (cards.length < need) return null
+  if (need <= 2) return cards.slice(0, need)
+
+  const suits = Object.keys(suitGroups)
+  if (suits.length < 2) return null
+
+  const picked = []
+  const suitKeys = suits.sort((a, b) => (SUIT_ORDER[a] || 0) - (SUIT_ORDER[b] || 0))
+
+  let progress = true
+  while (picked.length < need && progress) {
+    progress = false
+    for (const s of suitKeys) {
+      if (picked.length >= need) break
+      const group = suitGroups[s]
+      const already = picked.filter(c => c.suit === s).length
+      if (already < 2 && already < group.length) {
+        picked.push(group[already])
+        progress = true
+      }
+    }
+  }
+
+  if (picked.length < need) {
+    const used = new Set(picked.map(c => c.id))
+    for (const c of cards) {
+      if (picked.length >= need) break
+      if (!used.has(c.id)) picked.push(c)
+    }
+  }
+
+  if (picked.length < need) return null
+  if (new Set(picked.map(c => c.suit)).size < 2) return null
+  return picked.slice(0, need)
+}
+
+function findStraightCandidates(rankMap, lastPlay) {
+  const seq = ['4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A']
+  const res = []
+  const maxLen = currentHand.length
+
+  for (let L = 6; L <= maxLen; L++) {
+    for (let m = 2; m <= 11; m++) {
+      if (L % m !== 0) continue
+      const k = L / m
+      if (k < 1) continue
+
+      for (let start = 0; start + m <= seq.length; start++) {
+        let ok = true
+        const cards = []
+        for (let i = 0; i < m; i++) {
+          const r = seq[start + i]
+          if (!rankMap[r] || rankMap[r].length < k) {
+            ok = false
+            break
+          }
+          cards.push(...rankMap[r].slice(0, k))
+        }
+        if (!ok) continue
+
+        const maxRankVal = RANK_ORDER[seq[start + m - 1]]
+        const info = { type: 'STRAIGHT', length: L, rankVal: maxRankVal }
+        if (!lastPlay || canBeatClient(info, lastPlay)) {
+          res.push({ length: L, rankVal: maxRankVal, cards })
+        }
+      }
+    }
+  }
+
+  res.sort((a, b) => a.length - b.length || a.rankVal - b.rankVal)
+  return res
+}
+
+function pickHongCards(cards, suitGroups, L) {
+  const suits = Object.keys(suitGroups)
+  if (suits.length < 2) return null
+
+  const first = cards.slice(0, L)
+  if (new Set(first.map(c => c.suit)).size >= 2) return first
+
+  const mainSuit = first[0].suit
+  const otherSuit = suits.find(s => s !== mainSuit)
+  if (!otherSuit) return null
+  return [...cards.slice(0, L - 1), suitGroups[otherSuit][0]]
+}
+
+function findHongCandidates(rankMap, rankSuitMap, lastPlay) {
+  const res = []
+  for (const r of Object.keys(rankMap)) {
+    const cards = rankMap[r]
+    const tot = cards.length
+    if (tot < 6) continue
+    const suitGroups = rankSuitMap[r]
+    if (Object.keys(suitGroups).length < 2) continue
+
+    for (let L = 6; L <= tot; L++) {
+      const picked = pickHongCards(cards, suitGroups, L)
+      if (!picked) continue
+      const info = { type: 'HONG', length: L, rankVal: RANK_ORDER[r] }
+      if (!lastPlay || canBeatClient(info, lastPlay)) {
+        res.push({ length: L, rankVal: RANK_ORDER[r], cards: picked })
+      }
+    }
+  }
+  res.sort((a, b) => a.length - b.length || a.rankVal - b.rankVal)
+  return res
+}
+
+function findBombCandidates(rankSuitMap, lastPlay) {
+  const res = []
+  for (const r of Object.keys(rankSuitMap)) {
+    for (const s of Object.keys(rankSuitMap[r])) {
+      const sc = rankSuitMap[r][s]
+      if (sc.length < 3) continue
+      for (let L = 3; L <= sc.length; L++) {
+        const info = { type: 'BOMB', length: L, rankVal: RANK_ORDER[r], suit: s }
+        if (!lastPlay || canBeatClient(info, lastPlay)) {
+          res.push({
+            length: L,
+            rankVal: RANK_ORDER[r],
+            suitOrder: SUIT_ORDER[s] || 0,
+            cards: sc.slice(0, L)
+          })
+        }
+      }
+    }
+  }
+  res.sort((a, b) =>
+    a.length - b.length ||
+    a.rankVal - b.rankVal ||
+    a.suitOrder - b.suitOrder
+  )
+  return res
+}
+
+function findJokerBombCandidates(rankMap, lastPlay) {
+  const res = []
+  for (const jr of ['小王', '大王']) {
+    const cards = rankMap[jr] || []
+    if (cards.length < 3) continue
+    for (let L = 3; L <= cards.length; L++) {
+      const info = { type: 'JOKER_BOMB', length: L, rankVal: RANK_ORDER[jr] }
+      if (!lastPlay || canBeatClient(info, lastPlay)) {
+        res.push({ length: L, rankVal: RANK_ORDER[jr], cards: cards.slice(0, L) })
+      }
+    }
+  }
+  res.sort((a, b) => a.length - b.length || a.rankVal - b.rankVal)
+  return res
+}
+
+function doHint() {
+  if (!currentRoom || currentRoom.phase !== 'playing') return
+  const turnSeat = currentSeats[currentTurnSeat]
+  if (!turnSeat || turnSeat.id !== myToken) {
+    msg.textContent = '还没轮到你出牌'
+    return
+  }
+  if (!currentHand || currentHand.length === 0) return
+
+  const lastPlay = currentRoom.lastPlay
+
+  if (!lastPlay) {
+    const sorted = sortHand(currentHand)
+    if (sorted.length > 0) {
+      selected = new Set([sorted[0].id])
+      renderHand()
+      msg.textContent = '自由出牌轮，已为您选中最小单张'
+    }
+    return
+  }
+
+  const rankMap = {}
+  const rankSuitMap = {}
+  for (const c of currentHand) {
+    if (!rankMap[c.rank]) rankMap[c.rank] = []
+    rankMap[c.rank].push(c)
+    if (!rankSuitMap[c.rank]) rankSuitMap[c.rank] = {}
+    if (!rankSuitMap[c.rank][c.suit]) rankSuitMap[c.rank][c.suit] = []
+    rankSuitMap[c.rank][c.suit].push(c)
+  }
+
+  const candidates = []
+
+  const normalNeeds = { SINGLE: 1, PAIR: 2, TRIPLE: 3, QUAD: 4, FIVE: 5 }
+  if (normalNeeds[lastPlay.type]) {
+    const need = normalNeeds[lastPlay.type]
+    const ranks = Object.keys(rankMap).sort((a, b) => (RANK_ORDER[a] || 0) - (RANK_ORDER[b] || 0))
+    for (const r of ranks) {
+      if ((RANK_ORDER[r] || 0) <= lastPlay.rankVal) continue
+      if (rankMap[r].length < need) continue
+      const picked = pickCardsAvoidBomb(rankMap[r], rankSuitMap[r], need)
+      if (picked && picked.length === need) {
+        candidates.push({
+          priority: 1,
+          length: need,
+          rankVal: RANK_ORDER[r],
+          suitOrder: 0,
+          cards: picked,
+          desc: '同牌型'
+        })
+        break
+      }
+    }
+  }
+
+  if (lastPlay.type === 'STRAIGHT') {
+    const straightCands = findStraightCandidates(rankMap, lastPlay)
+    if (straightCands.length > 0) {
+      candidates.push({
+        priority: 2,
+        length: straightCands[0].length,
+        rankVal: straightCands[0].rankVal,
+        suitOrder: 0,
+        cards: straightCands[0].cards,
+        desc: '顺子'
+      })
+    }
+  }
+
+  if (!['BOMB', 'JOKER_BOMB'].includes(lastPlay.type)) {
+    const hongCands = findHongCandidates(rankMap, rankSuitMap, lastPlay)
+    if (hongCands.length > 0) {
+      candidates.push({
+        priority: 3,
+        length: hongCands[0].length,
+        rankVal: hongCands[0].rankVal,
+        suitOrder: 0,
+        cards: hongCands[0].cards,
+        desc: '轰'
+      })
+    }
+  }
+
+  if (lastPlay.type !== 'JOKER_BOMB') {
+    const bombCands = findBombCandidates(rankSuitMap, lastPlay)
+    if (bombCands.length > 0) {
+      candidates.push({
+        priority: 4,
+        length: bombCands[0].length,
+        rankVal: bombCands[0].rankVal,
+        suitOrder: bombCands[0].suitOrder,
+        cards: bombCands[0].cards,
+        desc: '炸弹'
+      })
+    }
+  }
+
+  const jokerCands = findJokerBombCandidates(rankMap, lastPlay)
+  if (jokerCands.length > 0) {
+    candidates.push({
+      priority: 5,
+      length: jokerCands[0].length,
+      rankVal: jokerCands[0].rankVal,
+      suitOrder: 0,
+      cards: jokerCands[0].cards,
+      desc: '王轰'
+    })
+  }
+
+  const valid = candidates.filter(c => {
+    const info = analyzePlayClient(c.cards)
+    return info && canBeatClient(info, lastPlay)
+  })
+
+  if (valid.length === 0) {
+    selected.clear()
+    renderHand()
+    msg.textContent = '没有能压过上家的牌，请点击“过”'
+    return
+  }
+
+  valid.sort((a, b) => {
+    if (a.priority !== b.priority) return a.priority - b.priority
+    if (a.length !== b.length) return a.length - b.length
+    if (a.rankVal !== b.rankVal) return a.rankVal - b.rankVal
+    return a.suitOrder - b.suitOrder
+  })
+
+  const best = valid[0]
+  selected = new Set(best.cards.map(c => c.id))
+  renderHand()
+  msg.textContent = `提示：已选中最小可管的【${best.desc}】（${best.cards.length}张）`
+}
+
 function doPlay() {
   if (selected.size === 0) {
     msg.textContent = '请先选择要出的牌'
     return
   }
+
+  const cards = currentHand.filter(c => selected.has(c.id))
+  const info = analyzePlayClient(cards)
+
+  if (
+    info &&
+    (info.type === 'HONG' ||
+      info.type === 'JOKER_BOMB' ||
+      info.type === 'BOMB')
+  ) {
+    const tn = TYPE_NAME[info.type] || info.type
+    if (!confirm(`⚠️ 您当前选择了 ${cards.length} 张【${tn}】，确定要打出吗？`)) {
+      return
+    }
+  }
+
   socket.emit('playCards', {
     roomId: currentRoomId,
     cardIds: [...selected]
@@ -560,6 +1334,7 @@ function showRoom(room) {
   renderPlayers(room)
   renderScores(room)
   renderGameInfo(room)
+  renderJokerReveal(room)
 
   if (room.seats) {
     currentSeats = room.seats
@@ -603,9 +1378,47 @@ function renderPlayers(room) {
   }
 }
 
+function renderJokerReveal(room) {
+  const area = el('jokerRevealArea')
+  if (!area) return
+
+  if (!room || !room.jokerReveal || !room.seats) {
+    area.innerHTML = ''
+    return
+  }
+
+  const chunks = []
+
+  room.seats.forEach(s => {
+    const jr = room.jokerReveal[s.id]
+    if (!jr || (jr.big === 0 && jr.small === 0)) return
+
+    let cardsHtml = ''
+    if (jr.big > 0) {
+      cardsHtml += `<span class="joker-mini">大</span>`
+      if (jr.big > 1) cardsHtml += `<span style="font-size:10px">×${jr.big}</span>`
+    }
+    if (jr.small > 0) {
+      cardsHtml += `<span class="joker-mini small">小</span>`
+      if (jr.small > 1) cardsHtml += `<span style="font-size:10px">×${jr.small}</span>`
+    }
+
+    chunks.push(`
+      <div class="joker-reveal-chip">
+        <span class="jr-name">${escapeHtml(s.name)}</span>
+        ${cardsHtml}
+      </div>
+    `)
+  })
+
+  area.innerHTML = chunks.join('')
+}
+
 function renderRing(room) {
   if (!room || !room.seats) return
   const seats = currentSeats.length ? currentSeats : room.seats
+  const finishedList = room.finished || []
+  const firstOutId = room.firstOutId || null
 
   ring.querySelectorAll('.seat').forEach(e => e.remove())
 
@@ -622,14 +1435,23 @@ function renderRing(room) {
     const y = cy + R * Math.sin(angle)
     const player = room.players.find(p => p.id === s.id)
     const offline = player && !player.online
+    const isFinished = finishedList.includes(s.id)
+    const isFirstOut = firstOutId && s.id === firstOutId
     const isTurn = room.phase === 'playing' &&
       seats[currentTurnSeat] &&
       seats[currentTurnSeat].id === s.id
 
+    const jr = (room.jokerReveal && room.jokerReveal[s.id]) || { big: 0, small: 0 }
+    const jokerTagHtml = (jr.big > 0 || jr.small > 0)
+      ? `<div class="seat-joker-tag">${jr.big > 0 ? `👑×${jr.big}` : ''}${jr.big > 0 && jr.small > 0 ? ' ' : ''}${jr.small > 0 ? `🃏×${jr.small}` : ''}</div>`
+      : ''
+
     const div = document.createElement('div')
     div.className = 'seat ' + s.team +
       (offline ? ' offline' : '') +
-      (isTurn ? ' active' : '')
+      (isFinished ? ' finished' : '') +
+      (isFirstOut ? ' first-out' : '') +
+      (isTurn && !isFinished ? ' active' : '')
 
     div.style.left = x + 'px'
     div.style.top = y + 'px'
@@ -638,7 +1460,9 @@ function renderRing(room) {
     div.innerHTML = `
       <div class="avatar">${escapeHtml((s.name || '?').slice(0, 1))}</div>
       <div class="seat-name">${escapeHtml(s.name)}${s.id === myToken ? ' (我)' : ''}</div>
-      <div class="seat-tag">${s.team}队${s.isBigWang ? '·大王' : s.isSmallWang ? '·小王' : ''}</div>
+      <div class="seat-tag">${isFinished ? '已出完' : `${s.team}队${s.isBigWang ? '·大王' : s.isSmallWang ? '·小王' : ''}`}</div>
+      ${jokerTagHtml}
+      <div class="finished-badge">${isFirstOut ? '👑 首出' : '已出完'}</div>
     `
 
     ring.appendChild(div)
@@ -658,39 +1482,97 @@ function renderGameInfo(room) {
   roundNum.textContent = room.round || 1
 
   let text = ''
-
   if (room.markerCard) {
     text += `标记牌 ${room.markerCard.rank}${room.markerCard.suit || ''}`
   }
-
   if (room.seats && room.firstPlayerId) {
     const fp = room.seats.find(s => s.id === room.firstPlayerId)
     if (fp) text += (text ? ' · ' : '') + `先手 ${fp.name}`
   }
-
   if (!text && room.phase === 'teamAssigned') {
     text = '分伙完成，等待发牌'
   }
-
   markerInfo.textContent = text
 }
 
-function renderHand() {
+function renderHand(animate = false) {
+  const alertEl = el('oneCardAlert')
+
+  if (currentHand.length === 1) {
+    alertEl.style.display = 'block'
+    alertEl.textContent = '剩余牌数仅剩1张'
+  } else {
+    alertEl.style.display = 'none'
+  }
+
   if (currentHand.length === 0) {
     handGrid.innerHTML = '<div class="hand-empty">暂无手牌</div>'
+    renderSelectedPreview()
     return
   }
 
-  handGrid.innerHTML = currentHand.map(c => {
-    const sel = selected.has(c.id)
-    return `<div class="card ${cardColor(c)} ${sel ? 'selected' : ''}" onclick="toggleCard('${c.id}')">${cardFace(c)}</div>`
+  const groups = buildHandGroups(currentHand)
+  let cardIdx = 0
+
+  handGrid.innerHTML = groups.map(g => {
+    let groupClass = 'hand-group'
+    let markHtml = ''
+
+    if (g.type === 'BOMB') {
+      groupClass += ' bomb-group'
+      markHtml = '<span class="bomb-mark">炸弹</span>'
+    } else if (g.type === 'JOKER_BOMB') {
+      groupClass += ' joker-bomb-group'
+      markHtml = '<span class="joker-bomb-mark">王轰</span>'
+    } else if (g.type === 'HONG') {
+      groupClass += ' hong-group'
+      markHtml = '<span class="hong-mark">轰</span>'
+    }
+
+    const cardsHtml = g.cards.map(c => {
+      const sel = selected.has(c.id)
+      const delayIdx = cardIdx++
+      const animClass = animate ? 'deal-in' : ''
+      return `<div class="card ${cardColor(c)} ${sel ? 'selected' : ''} ${animClass}" style="--i:${delayIdx}" onclick="toggleCard('${c.id}')">${cardFace(c)}</div>`
+    }).join('')
+
+    return `<div class="${groupClass}">${markHtml}${cardsHtml}</div>`
   }).join('')
+
+  renderSelectedPreview()
 }
 
 function toggleCard(id) {
   if (selected.has(id)) selected.delete(id)
   else selected.add(id)
   renderHand()
+}
+
+function renderSelectedPreview() {
+  const previewEl = el('selectedPreview')
+  if (!previewEl) return
+
+  if (selected.size === 0) {
+    previewEl.textContent = '未选牌'
+    previewEl.className = 'selected-preview'
+    return
+  }
+
+  const cards = currentHand.filter(c => selected.has(c.id))
+  const info = analyzePlayClient(cards)
+
+  if (info) {
+    const tn = TYPE_NAME[info.type] || info.type
+    previewEl.textContent = `已选 ${cards.length} 张：${tn}`
+    const isBig =
+      info.type === 'HONG' ||
+      info.type === 'JOKER_BOMB' ||
+      info.type === 'BOMB'
+    previewEl.className = 'selected-preview' + (isBig ? ' warn' : '')
+  } else {
+    previewEl.textContent = `已选 ${cards.length} 张：牌型不合法`
+    previewEl.className = 'selected-preview warn'
+  }
 }
 
 function renderLastPlay(lastPlay) {
@@ -701,13 +1583,14 @@ function renderLastPlay(lastPlay) {
 
   const p = currentSeats.find(s => s.id === lastPlay.playerId)
   const tn = TYPE_NAME[lastPlay.type] || lastPlay.type
+  const extra = lastPlay.type === 'BOMB' && lastPlay.suit ? `(${lastPlay.suit})` : ''
 
   const cardsHtml = lastPlay.cards.map(c =>
     `<div class="card ${cardColor(c)}">${cardFace(c)}</div>`
   ).join('')
 
   lastPlayInfo.innerHTML = `
-    <div class="lp-header">${escapeHtml(p ? p.name : '?')} <span class="lp-type">${tn}</span></div>
+    <div class="lp-header">${escapeHtml(p ? p.name : '?')} <span class="lp-type">${tn}${extra}</span></div>
     <div class="lp-cards">${cardsHtml}</div>
   `
 }
@@ -719,6 +1602,7 @@ function updatePassButton() {
   passBtn.disabled = !isMyTurn || mustPlay
   passBtn.textContent = mustPlay ? '必须出牌' : '过'
   playBtn.disabled = !isMyTurn
+  if (hintBtn) hintBtn.disabled = !isMyTurn
 }
 
 function updateTurnHint() {
@@ -739,6 +1623,48 @@ function updateTurnHint() {
   msg.textContent = hint
   updatePassButton()
   highlightTurn()
+}
+
+function playDealEffect() {
+  const fx = el('dealFx')
+  if (!fx) return
+  fx.classList.add('active')
+  clearTimeout(dealFxTimer)
+  dealFxTimer = setTimeout(() => {
+    fx.classList.remove('active')
+  }, 1100)
+}
+
+function triggerFirstOutCelebration(name) {
+  const banner = el('firstOutBanner')
+  banner.textContent = `👑 ${name} 第一个出完！`
+  banner.classList.remove('show')
+  void banner.offsetWidth
+  banner.classList.add('show')
+
+  clearTimeout(window._firstOutTimer)
+  window._firstOutTimer = setTimeout(() => {
+    banner.classList.remove('show')
+  }, 2600)
+
+  const layer = el('confettiLayer')
+  layer.innerHTML = ''
+  const items = ['🎉','✨','🎊','👑','💥','⭐','🃏']
+  for (let i = 0; i < 36; i++) {
+    const piece = document.createElement('div')
+    piece.className = 'confetti-piece'
+    piece.textContent = items[Math.floor(Math.random() * items.length)]
+    piece.style.left = Math.random() * 100 + 'vw'
+    piece.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'
+    piece.style.animationDelay = (Math.random() * 0.35) + 's'
+    piece.style.fontSize = (14 + Math.random() * 14) + 'px'
+    layer.appendChild(piece)
+  }
+  setTimeout(() => { layer.innerHTML = '' }, 3400)
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([60, 40, 120]) } catch (e) {}
+  }
 }
 
 function toggleChat() {
@@ -901,15 +1827,12 @@ function drawRadar(canvas, values, labels) {
   for (let level = 1; level <= 5; level++) {
     const r = R * level / 5
     ctx.beginPath()
-
     for (let i = 0; i < n; i++) {
       const ang = -Math.PI / 2 + 2 * Math.PI * i / n
       const x = cx + r * Math.cos(ang)
       const y = cy + r * Math.sin(ang)
-
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
     }
-
     ctx.closePath()
     ctx.stroke()
   }
@@ -923,16 +1846,13 @@ function drawRadar(canvas, values, labels) {
   }
 
   ctx.beginPath()
-
   for (let i = 0; i < n; i++) {
     const ang = -Math.PI / 2 + 2 * Math.PI * i / n
     const r = R * Math.max(0, Math.min(100, values[i])) / 100
     const x = cx + r * Math.cos(ang)
     const y = cy + r * Math.sin(ang)
-
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
   }
-
   ctx.closePath()
   ctx.fillStyle = 'rgba(232,200,122,.25)'
   ctx.fill()
@@ -943,7 +1863,6 @@ function drawRadar(canvas, values, labels) {
   for (let i = 0; i < n; i++) {
     const ang = -Math.PI / 2 + 2 * Math.PI * i / n
     const r = R * Math.max(0, Math.min(100, values[i])) / 100
-
     ctx.beginPath()
     ctx.arc(cx + r * Math.cos(ang), cy + r * Math.sin(ang), 4, 0, Math.PI * 2)
     ctx.fillStyle = '#e8c87a'
@@ -965,6 +1884,7 @@ function drawRadar(canvas, values, labels) {
   }
 }
 
+// ===== Socket 事件 =====
 socket.on('roomUpdate', room => {
   if (!currentRoomId) return
   showRoom(room)
@@ -982,17 +1902,20 @@ socket.on('teamsAssigned', ({ room, seats }) => {
   msg.textContent = '分伙完成：大王队(A) vs 小王队(B)'
   renderGameInfo(room)
   renderRing(room)
+  renderJokerReveal(room)
 })
 
 socket.on('markerPreview', ({ markerCard, perPlayer }) => {
   markerInfo.textContent = `首局标记牌 ${markerCard.rank}${markerCard.suit || ''}，每人 ${perPlayer} 张`
 })
 
-socket.on('deal', ({ round, markerCard, firstPlayerId, currentTurnSeat: turn, seats, mustPlay: mp }) => {
+socket.on('deal', ({ round, markerCard, firstPlayerId, currentTurnSeat: turn, seats, mustPlay: mp, jokerReveal }) => {
   currentSeats = seats
   mySeat = seats.findIndex(s => s.id === myToken)
   currentTurnSeat = turn
   mustPlay = !!mp
+
+  playDealEffect()
 
   if (currentRoom) {
     currentRoom.round = round
@@ -1001,9 +1924,29 @@ socket.on('deal', ({ round, markerCard, firstPlayerId, currentTurnSeat: turn, se
     currentRoom.seats = seats
     currentRoom.phase = 'playing'
     currentRoom.currentTurnSeat = turn
+    currentRoom.finished = []
+    currentRoom.firstOutId = null
+    currentRoom.lastPlay = null
+    currentRoom.jokerReveal = jokerReveal || {}
+
     renderPlayers(currentRoom)
     renderGameInfo(currentRoom)
     renderRing(currentRoom)
+    renderJokerReveal(currentRoom)
+
+    const revealTexts = []
+    seats.forEach(s => {
+      const jr = jokerReveal && jokerReveal[s.id]
+      if (jr && (jr.big > 0 || jr.small > 0)) {
+        const parts = []
+        if (jr.big > 0) parts.push(`大王×${jr.big}`)
+        if (jr.small > 0) parts.push(`小王×${jr.small}`)
+        revealTexts.push(`${s.name}(${parts.join('、')})`)
+      }
+    })
+    if (revealTexts.length > 0) {
+      msg.textContent = `亮王：${revealTexts.join(' / ')}`
+    }
   }
 
   renderLastPlay(null)
@@ -1014,23 +1957,40 @@ socket.on('deal', ({ round, markerCard, firstPlayerId, currentTurnSeat: turn, se
 socket.on('yourHand', ({ hand }) => {
   currentHand = sortHand(hand || [])
   selected.clear()
-  renderHand()
+  renderHand(true)
 })
 
-socket.on('played', ({ playerId, cards, play, currentTurnSeat: turn, lastPlay, mustPlay: mp }) => {
+socket.on('played', ({ playerId, cards, play, currentTurnSeat: turn, lastPlay, finished, mustPlay: mp, remainCount, firstOutId, isFirstOut }) => {
   currentTurnSeat = turn
   mustPlay = !!mp
 
+  if (currentRoom) {
+    if (finished) currentRoom.finished = finished
+    if (firstOutId) currentRoom.firstOutId = firstOutId
+  }
+
   renderLastPlay(lastPlay)
-
   if (currentRoom) renderRing(currentRoom)
-
   updateTurnHint()
+
+  if (isFirstOut) {
+    const p = currentSeats.find(s => s.id === playerId)
+    const name = p ? p.name : '玩家'
+    triggerFirstOutCelebration(name)
+    msg.textContent = `👑 ${name} 第一个出完牌，成为本局首出！`
+  } else if (remainCount === 1) {
+    const p = currentSeats.find(s => s.id === playerId)
+    msg.textContent = `${p ? p.name : '玩家'} 剩余牌数仅剩1张！`
+  }
 })
 
 socket.on('passed', ({ playerId, currentTurnSeat: turn, lastPlay, jiefeng, mustPlay: mp }) => {
   currentTurnSeat = turn
   mustPlay = !!mp
+
+  if (currentRoom) {
+    currentRoom.lastPlay = lastPlay
+  }
 
   if (!lastPlay) {
     renderLastPlay(null)
@@ -1038,7 +1998,6 @@ socket.on('passed', ({ playerId, currentTurnSeat: turn, lastPlay, jiefeng, mustP
   }
 
   if (currentRoom) renderRing(currentRoom)
-
   updateTurnHint()
 })
 
@@ -1059,6 +2018,7 @@ socket.on('roundEnd', ({ firstOutId, firstOutTeam, winnerTeam, captured, scored,
 
   playBtn.disabled = true
   passBtn.disabled = true
+  if (hintBtn) hintBtn.disabled = true
 })
 
 socket.on('gameEnded', ({ scores }) => {
@@ -1073,6 +2033,7 @@ socket.on('gameEnded', ({ scores }) => {
   msg.textContent = `游戏结束！A队 ${scores.A} : ${scores.B} B队`
   playBtn.disabled = true
   passBtn.disabled = true
+  if (hintBtn) hintBtn.disabled = true
 })
 
 socket.on('hostChanged', ({ hostId }) => {
@@ -1109,8 +2070,8 @@ socket.on('connect', () => {
 
     chatLog = res.chatLog || []
     renderChat()
-
     renderGameInfo(res.room)
+    renderJokerReveal(res.room)
 
     if (res.room.phase === 'playing') {
       currentHand = sortHand(res.myHand || [])
@@ -1124,6 +2085,7 @@ socket.on('connect', () => {
     } else {
       playBtn.disabled = true
       passBtn.disabled = true
+      if (hintBtn) hintBtn.disabled = true
       renderLastPlay(res.room.lastPlay)
 
       if (res.room.phase === 'roundEnd') {
