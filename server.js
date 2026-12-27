@@ -14,6 +14,7 @@ app.use(express.static('public'))
 
 const rooms = new Map()
 
+// 点数大小：4最小，大王最大；A < 2 < 3
 const RANK_ORDER = {
   '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,
   'J': 11, 'Q': 12, 'K': 13, 'A': 14,
@@ -57,6 +58,7 @@ function shuffle(arr) {
   return a
 }
 
+// N 副牌，每副 54 张含大小王
 function buildDeck(playerCount) {
   const suits = ['♠', '♥', '♣', '♦']
   const ranks = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2']
@@ -111,6 +113,11 @@ function teamAllFinished(room, teamIds) {
   return teamIds.every(id => room.finished.includes(id))
 }
 
+// 牌型识别
+// 炸弹：同花色同点数 >= 3
+// 轰：同点数 >= 6
+// 王轰：同种王 >= 3
+// 顺子：>= 6，仅 4~A 连续，且每个点数张数一致
 function analyzePlay(cards) {
   if (!cards || cards.length === 0) return null
   const len = cards.length
@@ -126,7 +133,7 @@ function analyzePlay(cards) {
 
   const uniqueRanks = Object.keys(rankMap)
 
-  // 王轰：同种王 >= 3
+  // 1. 王轰
   for (const jr of ['小王', '大王']) {
     if (rankMap[jr] && rankMap[jr] === len && len >= 3) {
       return {
@@ -138,12 +145,12 @@ function analyzePlay(cards) {
     }
   }
 
-  // 轰：同花色同点数 >= 3
+  // 2. 炸弹（同花色同点数 >= 3）
   for (const key of Object.keys(suitRankMap)) {
     if (suitRankMap[key] === len && len >= 3) {
       const [rank, suit] = key.split('|')
       return {
-        type: 'HONG',
+        type: 'BOMB',
         rankKey: rank,
         suit,
         rankVal: RANK_ORDER[rank],
@@ -152,22 +159,27 @@ function analyzePlay(cards) {
     }
   }
 
-  // 同点数
+  // 3. 同点数普通牌 / 轰
   if (uniqueRanks.length === 1) {
     const rank = uniqueRanks[0]
     const rankVal = RANK_ORDER[rank]
+
     if (len === 1) return { type: 'SINGLE', rankKey: rank, rankVal, length: len }
     if (len === 2) return { type: 'PAIR', rankKey: rank, rankVal, length: len }
     if (len === 3) return { type: 'TRIPLE', rankKey: rank, rankVal, length: len }
     if (len === 4) return { type: 'QUAD', rankKey: rank, rankVal, length: len }
     if (len === 5) return { type: 'FIVE', rankKey: rank, rankVal, length: len }
-    if (len >= 6) return { type: 'BOMB', rankKey: rank, rankVal, length: len }
+    if (len >= 6) return { type: 'HONG', rankKey: rank, rankVal, length: len }
   }
 
-  // 顺子：>= 6，连续，不含 2 / 3 / 小王 / 大王
-  if (len >= 6 && uniqueRanks.length === len) {
+  // 4. 顺子：>= 6，仅 4~A，每点数张数一致
+  if (len >= 6 && uniqueRanks.length >= 2) {
     const forbidden = ['2', '3', '小王', '大王']
     if (uniqueRanks.some(r => forbidden.includes(r))) return null
+
+    const counts = uniqueRanks.map(r => rankMap[r])
+    const sameCount = counts.every(c => c === counts[0])
+    if (!sameCount) return null
 
     const vals = uniqueRanks.map(r => RANK_ORDER[r]).sort((a, b) => a - b)
     let ok = true
@@ -194,12 +206,14 @@ function analyzePlay(cards) {
   return null
 }
 
+// 压制关系：王轰 > 炸弹 > 轰 > 普通牌型
 function canBeat(play, lastPlay) {
   if (!lastPlay) return true
 
+  // 王轰
   if (play.type === 'JOKER_BOMB') {
     if (lastPlay.type !== 'JOKER_BOMB') {
-      if (lastPlay.type === 'HONG') {
+      if (lastPlay.type === 'BOMB') {
         return play.length > lastPlay.length ||
           (play.length === lastPlay.length && play.rankVal > lastPlay.rankVal)
       }
@@ -209,26 +223,30 @@ function canBeat(play, lastPlay) {
     return play.rankVal > lastPlay.rankVal
   }
 
-  if (play.type === 'HONG') {
-    if (lastPlay.type === 'JOKER_BOMB') return false
-    if (lastPlay.type !== 'HONG') return true
-    if (play.length !== lastPlay.length) return play.length > lastPlay.length
-    return play.rankVal > lastPlay.rankVal
-  }
-
+  // 炸弹（同花色同点数 >= 3）：压任意轰和普通牌
   if (play.type === 'BOMB') {
-    if (lastPlay.type === 'HONG' || lastPlay.type === 'JOKER_BOMB') return false
+    if (lastPlay.type === 'JOKER_BOMB') return false
     if (lastPlay.type !== 'BOMB') return true
     if (play.length !== lastPlay.length) return play.length > lastPlay.length
     return play.rankVal > lastPlay.rankVal
   }
 
-  if (['BOMB', 'HONG', 'JOKER_BOMB'].includes(lastPlay.type)) return false
+  // 轰（同点数 >= 6）：压普通牌
+  if (play.type === 'HONG') {
+    if (lastPlay.type === 'BOMB' || lastPlay.type === 'JOKER_BOMB') return false
+    if (lastPlay.type !== 'HONG') return true
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
+    return play.rankVal > lastPlay.rankVal
+  }
+
+  // 普通牌不能压特殊牌
+  if (['HONG', 'BOMB', 'JOKER_BOMB'].includes(lastPlay.type)) return false
 
   if (play.type !== lastPlay.type) return false
 
+  // 顺子：先比总张数，再比最大点数
   if (play.type === 'STRAIGHT') {
-    if (play.length !== lastPlay.length) return false
+    if (play.length !== lastPlay.length) return play.length > lastPlay.length
     return play.rankVal > lastPlay.rankVal
   }
 
@@ -264,6 +282,16 @@ function dealRoom(roomId, room) {
     hands[p.id] = deck.slice(i * perPlayer, (i + 1) * perPlayer)
   })
 
+  // 统计亮王
+  const jokerReveal = {}
+  for (const p of room.players) {
+    const h = hands[p.id] || []
+    const big = h.filter(c => c.rank === '大王').length
+    const small = h.filter(c => c.rank === '小王').length
+    jokerReveal[p.id] = { big, small }
+  }
+  room.jokerReveal = jokerReveal
+
   let markerHolderId = null
   if (room.markerCard) {
     for (const p of room.players) {
@@ -294,7 +322,8 @@ function dealRoom(roomId, room) {
     seats: room.seats,
     totalCards: deck.length,
     perPlayer,
-    mustPlay: false
+    mustPlay: false,
+    jokerReveal: room.jokerReveal
   })
 
   for (const p of room.players) sendHandTo(room, p)
@@ -346,6 +375,7 @@ io.on('connection', socket => {
       mustPlay: false,
       currentTurnSeat: 0,
       scores: { A: 0, B: 0 },
+      jokerReveal: {},
       chatLog: [],
       emptySince: null
     })
@@ -420,6 +450,46 @@ io.on('connection', socket => {
 
     io.to(roomId).emit('roomUpdate', sanitizeRoom(room))
     if (room.phase === 'playing') sendHandTo(room, player)
+  })
+
+  // 返回大厅 / 离开房间
+  socket.on('leaveRoom', ({ roomId }, cb) => {
+    const room = rooms.get(roomId)
+    const playerId = socket.data.playerId
+
+    socket.leave(roomId)
+    if (playerId) socket.leave(playerId)
+    socket.data.playerId = null
+
+    if (room && playerId) {
+      const p = room.players.find(pl => pl.id === playerId)
+      if (p) {
+        if (room.phase === 'lobby' || room.phase === 'teamAssigned') {
+          room.players = room.players.filter(pl => pl.id !== playerId)
+          if (room.phase === 'teamAssigned') {
+            room.phase = 'lobby'
+            room.seats = null
+            room.teamA = []
+            room.teamB = []
+          }
+          if (room.players.length === 0) {
+            rooms.delete(roomId)
+          } else {
+            transferHostIfNeeded(room)
+            io.to(roomId).emit('roomUpdate', sanitizeRoom(room))
+            io.to(roomId).emit('hostChanged', { hostId: room.hostId })
+          }
+        } else {
+          p.socketId = null
+          p.online = false
+          transferHostIfNeeded(room)
+          io.to(roomId).emit('roomUpdate', sanitizeRoom(room))
+          io.to(roomId).emit('hostChanged', { hostId: room.hostId })
+        }
+      }
+    }
+
+    cb && cb({ ok: true })
   })
 
   socket.on('assignTeams', ({ roomId }, cb) => {
@@ -563,6 +633,7 @@ io.on('connection', socket => {
 
     let roundEnded = false
     let roundEndPayload = null
+    let isFirstOutNow = false
 
     if (room.hands[playerId].length === 0) {
       room.finished.push(playerId)
@@ -570,6 +641,7 @@ io.on('connection', socket => {
       if (!room.firstOutId) {
         room.firstOutId = playerId
         room.lastFirstOutId = playerId
+        isFirstOutNow = true
         if (playerObj && playerObj.stats) playerObj.stats.firstOut++
       }
 
@@ -645,7 +717,10 @@ io.on('connection', socket => {
       currentTurnSeat: room.currentTurnSeat,
       finished: room.finished,
       lastPlay: room.lastPlay,
-      mustPlay: false
+      mustPlay: false,
+      remainCount: room.hands[playerId].length,
+      firstOutId: room.firstOutId,
+      isFirstOut: isFirstOutNow
     })
 
     if (roundEnded) {
